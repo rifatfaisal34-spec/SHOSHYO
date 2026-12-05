@@ -2,28 +2,29 @@
 
 import { useState, useMemo } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { Search, ArrowRight, Plus, Check } from "lucide-react";
+import heroHarvestImg from "@/src/assets/images/bd_hero_vegetable_haat_1796478148977.jpg";
 import {
-  Search,
-  ShoppingBasket,
-  ArrowRight,
-  Menu,
-  X,
-  Plus,
-  Check,
-} from "lucide-react";
-import heroHarvestImg from "@/src/assets/images/hero_agricultural_harvest_1796474339885.jpg";
-import {
-  INITIAL_LISTINGS,
+  BUYER_DEMAND_REQUESTS,
   MARKET_RATES,
+  type BuyerDemandRequest,
   type Category,
-  type CurrencyCode,
   type MarketplaceListing,
   type SellerRole,
-  formatCurrency,
+  formatBdt,
 } from "@/lib/marketplace-data";
+import {
+  BUYER_DEMAND_BN,
+  CATEGORY_LABELS,
+  MARKET_RATES_BN,
+  UI_TEXT,
+} from "@/lib/i18n";
+import { useMarketplace } from "./MarketplaceProvider";
+import { SiteHeader } from "./SiteHeader";
 import { ProductCard } from "./ProductCard";
 import { ProductDetailModal } from "./ProductDetailModal";
-import { BasketDrawer, type BasketItem } from "./BasketDrawer";
+import { BasketDrawer } from "./BasketDrawer";
 
 const CATEGORIES: Array<"All" | Category> = [
   "All",
@@ -36,48 +37,78 @@ const CATEGORIES: Array<"All" | Category> = [
 type SortOption = "featured" | "price-asc" | "price-desc" | "stock-desc";
 
 export function ShoshyoApp() {
-  const [listings, setListings] =
-    useState<MarketplaceListing[]>(INITIAL_LISTINGS);
+  const {
+    lang,
+    listings,
+    addListing,
+    addToBasket,
+    setIsBasketOpen,
+    toastMessage,
+    dismissToast,
+    pilotTransactions,
+  } = useMarketplace();
+
+  const t = UI_TEXT[lang];
+
   const [selectedCategory, setSelectedCategory] = useState<"All" | Category>(
     "All"
   );
+  const [tradeDirection, setTradeDirection] = useState<
+    "all" | "produce" | "inputs"
+  >("all");
+  const [ratesTab, setRatesTab] = useState<"rates" | "demand">("rates");
   const [selectedRole, setSelectedRole] = useState<"All" | SellerRole>("All");
+  const [pilotOnly, setPilotOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("featured");
-  const [currency, setCurrency] = useState<CurrencyCode>("BDT");
-
   const [activeListing, setActiveListing] =
     useState<MarketplaceListing | null>(null);
-  const [basketItems, setBasketItems] = useState<BasketItem[]>([]);
-  const [isBasketOpen, setIsBasketOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Publish new lot form state
   const [newTitle, setNewTitle] = useState("");
   const [newCategory, setNewCategory] = useState<Category>("Fresh Produce");
   const [newSellerName, setNewSellerName] = useState("");
   const [newSellerRole, setNewSellerRole] = useState<SellerRole>("Farmer");
-  const [newRegion, setNewRegion] = useState("");
+  const [newUpazila, setNewUpazila] = useState("Bogura Sadar");
   const [newUnit, setNewUnit] = useState("kg");
   const [newFarmGatePrice, setNewFarmGatePrice] = useState("");
   const [newStockQty, setNewStockQty] = useState("");
   const [publishNotice, setPublishNotice] = useState<string | null>(null);
 
+  const boguraListingsCount = useMemo(
+    () => listings.filter((l) => l.upazila === "Bogura Sadar").length,
+    [listings]
+  );
+
   const filteredListings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = listings.filter((item) => {
+      const isInput =
+        item.category === "Seeds & Inputs" ||
+        item.category === "Soil & Nutrition";
+      const matchesDirection =
+        tradeDirection === "all" ||
+        (tradeDirection === "inputs" && isInput) ||
+        (tradeDirection === "produce" && !isInput);
       const matchesCat =
         selectedCategory === "All" || item.category === selectedCategory;
       const matchesRole =
         selectedRole === "All" || item.sellerRole === selectedRole;
+      const matchesPilot = !pilotOnly || item.upazila === "Bogura Sadar";
       const matchesSearch =
         !q ||
         item.title.toLowerCase().includes(q) ||
         item.sellerName.toLowerCase().includes(q) ||
         item.originRegion.toLowerCase().includes(q) ||
+        item.upazila.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q);
-      return matchesCat && matchesRole && matchesSearch;
+      return (
+        matchesDirection &&
+        matchesCat &&
+        matchesRole &&
+        matchesPilot &&
+        matchesSearch
+      );
     });
 
     if (sortBy === "price-asc") {
@@ -100,49 +131,30 @@ export function ShoshyoApp() {
       return [...list].sort((a, b) => b.stockQty - a.stockQty);
     }
     return list;
-  }, [listings, selectedCategory, selectedRole, searchQuery, sortBy]);
+  }, [
+    listings,
+    tradeDirection,
+    selectedCategory,
+    selectedRole,
+    pilotOnly,
+    searchQuery,
+    sortBy,
+  ]);
 
-  const totalBasketUnits = useMemo(
-    () => basketItems.reduce((sum, item) => sum + item.qty, 0),
-    [basketItems]
-  );
-
-  const handleAddToBasket = (listing: MarketplaceListing, qty = 1) => {
-    setBasketItems((prev) => {
-      const existing = prev.find((i) => i.listing.id === listing.id);
-      if (existing) {
-        return prev.map((i) =>
-          i.listing.id === listing.id
-            ? { ...i, qty: Math.min(listing.stockQty, i.qty + qty) }
-            : i
-        );
-      }
-      return [...prev, { listing, qty: Math.min(listing.stockQty, qty) }];
-    });
-    setToastMessage(`Added ${qty} × ${listing.title} to basket`);
-    setTimeout(() => {
-      setToastMessage((curr) =>
-        curr?.includes(listing.title) ? null : curr
-      );
-    }, 3200);
-  };
-
-  const handleUpdateQty = (listingId: string, nextQty: number) => {
-    if (nextQty <= 0) {
-      setBasketItems((prev) =>
-        prev.filter((i) => i.listing.id !== listingId)
-      );
-      return;
-    }
-    setBasketItems((prev) =>
-      prev.map((i) =>
-        i.listing.id === listingId ? { ...i, qty: nextQty } : i
-      )
+  const handlePrefillFromDemand = (req: BuyerDemandRequest) => {
+    setNewTitle(req.cropRequested);
+    setNewCategory(req.category);
+    setNewSellerRole("Farmer");
+    setNewUpazila(req.deliveryUpazila);
+    setNewUnit(req.unit);
+    setNewFarmGatePrice(String(req.targetFarmGateBdt));
+    setPublishNotice(
+      lang === "bn"
+        ? `${req.buyerName} (${req.quantityNeeded})-এর জন্য তথ্য পূরণ করা হয়েছে। প্রকাশ করতে খামারের নাম ও মজুদ লিখুন।`
+        : `Pre-filled offer for ${req.buyerName} (${req.quantityNeeded}). Enter your farm name and stock to publish.`
     );
-  };
-
-  const handleRemoveItem = (listingId: string) => {
-    setBasketItems((prev) => prev.filter((i) => i.listing.id !== listingId));
+    const sellEl = document.getElementById("sell");
+    sellEl?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handlePublishListing = (e: React.FormEvent) => {
@@ -152,20 +164,26 @@ export function ShoshyoApp() {
     if (
       !newTitle.trim() ||
       !newSellerName.trim() ||
-      !newRegion.trim() ||
+      !newUpazila.trim() ||
       !Number.isFinite(parsedPrice) ||
       parsedPrice <= 0 ||
       !Number.isFinite(parsedStock) ||
       parsedStock <= 0
     ) {
       setPublishNotice(
-        "Please fill in title, seller, district, valid farm-gate price, and stock."
+        lang === "bn"
+          ? "শিরোনাম, বিক্রেতা, উপজেলা, খামার-দর এবং মজুদ পরিমাণ লিখুন।"
+          : "Please fill in title, seller, upazila, farm-gate price, and stock."
       );
       return;
     }
 
-    const logisticsFee = Math.max(5, Math.round(parsedPrice * 0.08));
+    const logisticsFee = Math.max(4, Math.round(parsedPrice * 0.06));
     const retailBenchmark = Math.round(parsedPrice * 1.38);
+    const upazilaTrimmed = newUpazila.trim();
+    const regionLabel = upazilaTrimmed.toLowerCase().includes("bogura")
+      ? "Bogura, Rajshahi"
+      : `${upazilaTrimmed} Corridor`;
 
     const created: MarketplaceListing = {
       id: `lot-custom-${Date.now()}`,
@@ -173,142 +191,43 @@ export function ShoshyoApp() {
       category: newCategory,
       sellerName: newSellerName.trim(),
       sellerRole: newSellerRole,
-      originRegion: newRegion.trim(),
+      originRegion: regionLabel,
+      upazila: upazilaTrimmed,
       unit: newUnit.trim() || "kg",
+      unitWeightKg: 1,
       farmGatePriceBdt: Math.round(parsedPrice),
       platformLogisticsBdt: logisticsFee,
       retailBenchmarkBdt: retailBenchmark,
       stockQty: Math.round(parsedStock),
+      gradeLabel: "Grade A · Scale Checked",
       harvestOrBatchNote: "Newly listed direct lot",
-      description: `Direct ${newCategory.toLowerCase()} lot published by ${newSellerName.trim()} from ${newRegion.trim()} with transparent farm-gate and logistics breakdown.`,
+      description: `Direct ${newCategory.toLowerCase()} lot published by ${newSellerName.trim()} from ${upazilaTrimmed}, ${regionLabel} with bKash-on-pickup settlement and transparent tiered commission.`,
       bulkTiers: [
         { minQty: 1, label: "Standard Lot", discountPercent: 0 },
         { minQty: 10, label: "Retailer Lot (10+)", discountPercent: 6 },
-        { minQty: 50, label: "Wholesale Lot (50+)", discountPercent: 12 },
+        { minQty: 50, label: "Wholesale Lot (50+)", discountPercent: 11 },
       ],
     };
 
-    setListings((prev) => [created, ...prev]);
+    addListing(created);
     setSelectedCategory("All");
     setSelectedRole("All");
+    setPilotOnly(false);
     setSearchQuery("");
     setNewTitle("");
     setNewSellerName("");
-    setNewRegion("");
     setNewFarmGatePrice("");
     setNewStockQty("");
-    setPublishNotice(`Published "${created.title}" to the live marketplace.`);
+    setPublishNotice(
+      lang === "bn"
+        ? `"${created.title}" (${created.upazila}) লাইভ মার্কেটপ্লেসে প্রকাশিত হয়েছে।`
+        : `Published "${created.title}" in ${created.upazila} to the live marketplace.`
+    );
   };
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-zinc-900">
-      {/* Three-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-[#FAF9F6]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-6 py-3.5">
-          {/* Zone 1: Brand Wordmark */}
-          <a
-            href="#top"
-            className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-zinc-900 whitespace-nowrap shrink-0"
-          >
-            SHOSHYO
-          </a>
-
-          {/* Zone 2: Concise single-line navigation links */}
-          <nav
-            aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-600"
-          >
-            <a
-              href="#marketplace"
-              className="hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Marketplace
-            </a>
-            <a
-              href="#rates"
-              className="hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Market Rates
-            </a>
-            <a
-              href="#sell"
-              className="hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Sell Produce
-            </a>
-            <a
-              href="#network"
-              className="hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-            >
-              Direct Network
-            </a>
-          </nav>
-
-          {/* Zone 3: Single primary action */}
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsBasketOpen(true)}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#1B4332] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#143326] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332] whitespace-nowrap shrink-0"
-            >
-              <ShoppingBasket className="h-4 w-4" />
-              <span>Basket</span>
-              <span className="font-mono tabular-nums">
-                ({totalBasketUnits})
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen((v) => !v)}
-              aria-label="Toggle navigation menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 md:hidden"
-            >
-              {isMobileMenuOpen ? (
-                <X className="h-4 w-4" />
-              ) : (
-                <Menu className="h-4 w-4" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {isMobileMenuOpen && (
-          <nav
-            aria-label="Mobile Navigation"
-            className="flex flex-wrap gap-x-6 gap-y-2 border-t border-zinc-200 bg-white px-6 py-3 text-sm font-medium text-zinc-700 md:hidden"
-          >
-            <a
-              href="#marketplace"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="whitespace-nowrap"
-            >
-              Marketplace
-            </a>
-            <a
-              href="#rates"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="whitespace-nowrap"
-            >
-              Market Rates
-            </a>
-            <a
-              href="#sell"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="whitespace-nowrap"
-            >
-              Sell Produce
-            </a>
-            <a
-              href="#network"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="whitespace-nowrap"
-            >
-              Direct Network
-            </a>
-          </nav>
-        )}
-      </header>
+      <SiteHeader />
 
       <main id="top">
         {/* Section 1: Storefront Hero Split */}
@@ -317,15 +236,13 @@ export function ShoshyoApp() {
             <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="flex flex-col justify-center lg:col-span-6">
                 <p className="text-xs font-medium uppercase tracking-widest text-[#1B4332]">
-                  Direct Agricultural Exchange
+                  {t.hero.kicker}
                 </p>
-                <h1 className="mt-4 max-w-xl font-[family-name:var(--font-display)] text-[clamp(2.25rem,4vw,3.5rem)] font-semibold leading-[1.08] tracking-tight text-zinc-900 [text-wrap:balance]">
-                  Farm inputs and fresh harvests, priced in the open.
+                <h1 className="mt-4 max-w-xl font-[family-name:var(--font-display)] text-[clamp(2.25rem,4vw,3.5rem)] font-semibold leading-[1.12] tracking-tight text-zinc-900 [text-wrap:balance]">
+                  {t.hero.title}
                 </h1>
                 <p className="mt-5 max-w-lg text-base leading-relaxed text-zinc-600">
-                  SHOSHYO connects growers, seed and soil suppliers, regional
-                  retailers, and everyday buyers on one transparent ledger—so
-                  every crate shows its farm-gate payout alongside logistics.
+                  {t.hero.subtitle}
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -333,22 +250,22 @@ export function ShoshyoApp() {
                     href="#marketplace"
                     className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1B4332] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#143326] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332] whitespace-nowrap shrink-0"
                   >
-                    <span>Browse Marketplace</span>
+                    <span>{t.hero.ctaPrimary}</span>
                     <ArrowRight className="h-4 w-4" />
                   </a>
-                  <a
-                    href="#sell"
+                  <Link
+                    href="/pilot"
                     className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 py-3 text-sm font-medium text-zinc-800 transition-colors hover:border-zinc-400 hover:text-zinc-950 whitespace-nowrap shrink-0"
                   >
-                    <span>List Harvest or Input</span>
-                  </a>
+                    <span>{t.hero.ctaSecondary}</span>
+                  </Link>
                 </div>
               </div>
 
               <div className="relative min-h-[280px] overflow-hidden rounded-2xl border border-zinc-200 bg-[#ECEAE3] lg:col-span-6 lg:min-h-[420px]">
                 <Image
                   src={heroHarvestImg}
-                  alt="Farmers packing fresh vegetables and golden rice harvest in woven baskets at sunrise"
+                  alt="Bangladeshi farmers sorting brinjal, country beans, cauliflower, and bottle gourds in woven bamboo baskets in rural Bogura"
                   fill
                   priority
                   referrerPolicy="no-referrer"
@@ -362,34 +279,34 @@ export function ShoshyoApp() {
             <div className="mt-12 grid grid-cols-2 gap-6 border-t border-zinc-200 pt-8 md:grid-cols-4">
               <div>
                 <div className="font-mono text-2xl font-semibold tabular-nums text-zinc-900">
-                  {listings.length} Active Lots
+                  {boguraListingsCount} / 10
                 </div>
                 <div className="mt-1 text-xs text-zinc-500">
-                  Produce &amp; input batches live
+                  {t.hero.stat1Label}
                 </div>
               </div>
               <div>
                 <div className="font-mono text-2xl font-semibold tabular-nums text-zinc-900">
-                  89% Avg Payout
+                  3.5%–5.0%
                 </div>
                 <div className="mt-1 text-xs text-zinc-500">
-                  Paid directly to farm-gate
+                  {t.hero.stat2Label}
                 </div>
               </div>
               <div>
                 <div className="font-mono text-2xl font-semibold tabular-nums text-zinc-900">
-                  6 Districts
+                  {t.hero.stat3Value}
                 </div>
                 <div className="mt-1 text-xs text-zinc-500">
-                  Bogura, Dinajpur, Gazipur &amp; more
+                  {t.hero.stat3Label}
                 </div>
               </div>
               <div>
                 <div className="font-mono text-2xl font-semibold tabular-nums text-zinc-900">
-                  24 hr Dispatch
+                  {pilotTransactions.length} {t.hero.stat4Suffix}
                 </div>
                 <div className="mt-1 text-xs text-zinc-500">
-                  Direct crate fulfillment window
+                  {t.hero.stat4Label}
                 </div>
               </div>
             </div>
@@ -404,42 +321,78 @@ export function ShoshyoApp() {
           <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-6 md:flex-row md:items-end">
             <div>
               <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
-                Direct Marketplace Lots
+                {t.marketplace.title}
               </h2>
               <p className="mt-1.5 text-sm text-zinc-600">
-                Inspect farm-gate breakdowns, compare volume tiers, and order
-                directly from verified growers and input houses.
+                {t.marketplace.subtitle}
               </p>
             </div>
 
-            <div className="flex items-center gap-1 self-start rounded-lg border border-zinc-200 bg-white p-1 md:self-auto">
+            <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
               <button
                 type="button"
-                onClick={() => setCurrency("BDT")}
-                className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  currency === "BDT"
-                    ? "bg-[#1B4332] text-white"
-                    : "text-zinc-600 hover:text-zinc-900"
+                onClick={() => setPilotOnly((v) => !v)}
+                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  pilotOnly
+                    ? "border-[#1B4332] bg-[#1B4332] text-white"
+                    : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400"
                 }`}
               >
-                BDT (৳)
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrency("USD")}
-                className={`rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  currency === "USD"
-                    ? "bg-[#1B4332] text-white"
-                    : "text-zinc-600 hover:text-zinc-900"
-                }`}
-              >
-                USD ($)
+                {pilotOnly
+                  ? t.marketplace.pilotFilterActive
+                  : t.marketplace.pilotFilterIdle}
               </button>
             </div>
           </div>
 
+          {/* Two-Way Trade Switcher */}
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setTradeDirection("all");
+                setSelectedCategory("All");
+              }}
+              className={`rounded-lg border px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                tradeDirection === "all"
+                  ? "border-[#1B4332] bg-[#1B4332] text-white"
+                  : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400"
+              }`}
+            >
+              {t.marketplace.dirAll}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTradeDirection("produce");
+                setSelectedCategory("All");
+              }}
+              className={`rounded-lg border px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                tradeDirection === "produce"
+                  ? "border-[#1B4332] bg-[#1B4332] text-white"
+                  : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400"
+              }`}
+            >
+              {t.marketplace.dirProduce}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTradeDirection("inputs");
+                setSelectedCategory("All");
+              }}
+              className={`rounded-lg border px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                tradeDirection === "inputs"
+                  ? "border-[#1B4332] bg-[#1B4332] text-white"
+                  : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400"
+              }`}
+            >
+              {t.marketplace.dirInputs}
+            </button>
+          </div>
+
           {/* Filter & Search Toolbar */}
-          <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div
               role="tablist"
               aria-label="Category filter"
@@ -460,7 +413,7 @@ export function ShoshyoApp() {
                         : "text-zinc-600 hover:text-zinc-900"
                     }`}
                   >
-                    {category}
+                    {CATEGORY_LABELS[category]?.[lang] || category}
                   </button>
                 );
               })}
@@ -473,7 +426,7 @@ export function ShoshyoApp() {
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search crops, seeds, or districts"
+                  placeholder={t.marketplace.searchPlaceholder}
                   aria-label="Search marketplace"
                   className="h-10 w-full rounded-lg border border-zinc-300 bg-white pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:outline-none"
                 />
@@ -487,10 +440,12 @@ export function ShoshyoApp() {
                 }
                 className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 focus:border-[#1B4332] focus:outline-none"
               >
-                <option value="All">All Sellers</option>
-                <option value="Farmer">Farmers</option>
-                <option value="Input Supplier">Input Suppliers</option>
-                <option value="Retail Cooperative">Retail Cooperatives</option>
+                <option value="All">{t.marketplace.allSellers}</option>
+                <option value="Farmer">{t.marketplace.farmers}</option>
+                <option value="Input Supplier">{t.marketplace.suppliers}</option>
+                <option value="Retail Cooperative">
+                  {t.marketplace.coops}
+                </option>
               </select>
 
               <select
@@ -499,10 +454,10 @@ export function ShoshyoApp() {
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 focus:border-[#1B4332] focus:outline-none"
               >
-                <option value="featured">Sort: Featured</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="stock-desc">Highest Available Stock</option>
+                <option value="featured">{t.marketplace.sortFeatured}</option>
+                <option value="price-asc">{t.marketplace.sortLow}</option>
+                <option value="price-desc">{t.marketplace.sortHigh}</option>
+                <option value="stock-desc">{t.marketplace.sortStock}</option>
               </select>
             </div>
           </div>
@@ -510,22 +465,23 @@ export function ShoshyoApp() {
           {filteredListings.length === 0 ? (
             <div className="mt-10 rounded-xl border border-zinc-200 bg-white px-6 py-14 text-center">
               <p className="font-[family-name:var(--font-display)] text-lg font-medium text-zinc-900">
-                No marketplace lots match your current filters
+                {t.marketplace.emptyTitle}
               </p>
               <p className="mt-1 text-sm text-zinc-500">
-                Try clearing your search term or switching back to all seller
-                types.
+                {t.marketplace.emptySubtitle}
               </p>
               <button
                 type="button"
                 onClick={() => {
                   setSelectedCategory("All");
                   setSelectedRole("All");
+                  setPilotOnly(false);
+                  setTradeDirection("all");
                   setSearchQuery("");
                 }}
                 className="mt-4 inline-flex min-h-10 items-center rounded-lg border border-zinc-300 bg-[#FAF9F6] px-4 py-2 text-xs font-medium text-zinc-800 hover:border-zinc-400"
               >
-                Reset Filters
+                {t.marketplace.resetFilters}
               </button>
             </div>
           ) : (
@@ -534,9 +490,8 @@ export function ShoshyoApp() {
                 <ProductCard
                   key={listing.id}
                   listing={listing}
-                  currency={currency}
                   onSelect={(item) => setActiveListing(item)}
-                  onQuickAdd={(item) => handleAddToBasket(item, 1)}
+                  onQuickAdd={(item) => addToBasket(item, 1)}
                 />
               ))}
             </div>
@@ -546,82 +501,192 @@ export function ShoshyoApp() {
         {/* Section 3: Transparent Market Rates & Direct Lot Publisher */}
         <section className="border-t border-zinc-200/80 bg-[#F3F1EB]">
           <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-6 py-14 lg:grid-cols-12 lg:py-16">
-            {/* Transparent Price Index Table */}
+            {/* Transparent Price Index & Buyer Demand Requests */}
             <div id="rates" className="lg:col-span-7">
-              <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900">
-                Transparent Price Index
-              </h2>
-              <p className="mt-1.5 text-sm text-zinc-600">
-                Daily benchmark comparison across farm-gate payouts, wholesale
-                dispatch, and conventional urban retail.
-              </p>
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                <div>
+                  <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900">
+                    {ratesTab === "rates"
+                      ? t.ratesAndSell.ratesTitle
+                      : t.ratesAndSell.demandTitle}
+                  </h2>
+                  <p className="mt-1.5 text-sm text-zinc-600">
+                    {ratesTab === "rates"
+                      ? t.ratesAndSell.ratesSub
+                      : t.ratesAndSell.demandSub}
+                  </p>
+                </div>
 
-              <div className="mt-6 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-                <table className="w-full border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-zinc-200 bg-[#FAF9F6] text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                      <th className="px-4 py-3">Commodity</th>
-                      <th className="px-4 py-3 text-right">Farm-Gate</th>
-                      <th className="px-4 py-3 text-right">Wholesale</th>
-                      <th className="px-4 py-3 text-right">Retail</th>
-                      <th className="px-4 py-3">Supply</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-100">
-                    {MARKET_RATES.map((row) => (
-                      <tr key={row.id} className="hover:bg-[#FAF9F6]/70">
-                        <td className="px-4 py-3.5">
-                          <div className="font-medium text-zinc-900">
-                            {row.commodity}
-                          </div>
-                          <div className="text-xs text-zinc-500">
-                            {row.grade} · {row.origin} · per {row.unit}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3.5 text-right font-mono text-xs font-semibold tabular-nums text-[#1B4332]">
-                          {formatCurrency(row.farmGateBdt, currency)}
-                        </td>
-                        <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-zinc-800">
-                          {formatCurrency(row.wholesaleBdt, currency)}
-                        </td>
-                        <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-zinc-500">
-                          {formatCurrency(row.retailBdt, currency)}
-                        </td>
-                        <td className="px-4 py-3.5 text-xs text-zinc-600">
-                          {row.supplyState}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <div className="flex items-center gap-1 self-start rounded-lg border border-zinc-200 bg-white p-1 sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={() => setRatesTab("rates")}
+                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      ratesTab === "rates"
+                        ? "bg-[#1B4332] text-white"
+                        : "text-zinc-600 hover:text-zinc-900"
+                    }`}
+                  >
+                    {t.ratesAndSell.tabRates}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRatesTab("demand")}
+                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      ratesTab === "demand"
+                        ? "bg-[#1B4332] text-white"
+                        : "text-zinc-600 hover:text-zinc-900"
+                    }`}
+                  >
+                    {t.ratesAndSell.tabDemand} ({BUYER_DEMAND_REQUESTS.length})
+                  </button>
+                </div>
               </div>
+
+              {ratesTab === "rates" ? (
+                <div className="mt-6 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+                  <table className="w-full border-collapse text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-zinc-200 bg-[#FAF9F6] text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                        <th className="px-4 py-3">
+                          {t.ratesAndSell.colCommodity}
+                        </th>
+                        <th className="px-4 py-3 text-right">
+                          {t.ratesAndSell.colFarmGate}
+                        </th>
+                        <th className="px-4 py-3 text-right">
+                          {t.ratesAndSell.colWholesale}
+                        </th>
+                        <th className="px-4 py-3 text-right">
+                          {t.ratesAndSell.colRetail}
+                        </th>
+                        <th className="px-4 py-3">
+                          {t.ratesAndSell.colSupply}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100">
+                      {MARKET_RATES.map((row) => {
+                        const bnRow =
+                          lang === "bn" ? MARKET_RATES_BN[row.id] : undefined;
+                        return (
+                          <tr key={row.id} className="hover:bg-[#FAF9F6]/70">
+                            <td className="px-4 py-3.5">
+                              <div className="font-medium text-zinc-900">
+                                {bnRow ? bnRow.commodity : row.commodity}
+                              </div>
+                              <div className="text-xs text-zinc-500">
+                                {bnRow ? bnRow.grade : row.grade} ·{" "}
+                                {bnRow ? bnRow.origin : row.origin} ·{" "}
+                                {lang === "bn"
+                                  ? `প্রতি ${bnRow ? bnRow.unit : row.unit}`
+                                  : `per ${row.unit}`}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3.5 text-right font-mono text-xs font-semibold tabular-nums text-[#1B4332]">
+                              {formatBdt(row.farmGateBdt)}
+                            </td>
+                            <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-zinc-800">
+                              {formatBdt(row.wholesaleBdt)}
+                            </td>
+                            <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-zinc-500">
+                              {formatBdt(row.retailBdt)}
+                            </td>
+                            <td className="px-4 py-3.5 text-xs text-zinc-600">
+                              {bnRow ? bnRow.supplyState : row.supplyState}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                  <div className="flex items-center justify-between border-t border-zinc-200 bg-[#FAF9F6] px-4 py-3 text-xs">
+                    <span className="text-zinc-500">
+                      {lang === "bn"
+                        ? "যশোর–ঢাকা, ডিএএম ও বিবিএস সম্পূর্ণ ১৩-কলাম বিশ্লেষণ দেখুন"
+                        : "Explore Jashore–Dhaka, DAM, & BBS 13-column analysis"}
+                    </span>
+                    <Link
+                      href="/prices"
+                      className="inline-flex items-center gap-1 font-semibold text-[#1B4332] hover:underline whitespace-nowrap"
+                    >
+                      <span>{t.nav.prices}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-6 space-y-3">
+                  {BUYER_DEMAND_REQUESTS.map((req) => {
+                    const bnReq =
+                      lang === "bn" ? BUYER_DEMAND_BN[req.id] : undefined;
+                    return (
+                      <div
+                        key={req.id}
+                        className="flex flex-col justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center"
+                      >
+                        <div>
+                          <div className="text-xs text-zinc-500">
+                            {bnReq ? bnReq.buyerName : req.buyerName} ·{" "}
+                            {bnReq ? bnReq.buyerRole : req.buyerRole} ·{" "}
+                            {bnReq
+                              ? bnReq.deliveryUpazila
+                              : req.deliveryUpazila}
+                          </div>
+                          <div className="mt-1 text-base font-semibold text-zinc-900">
+                            {bnReq ? bnReq.cropRequested : req.cropRequested}
+                          </div>
+                          <div className="mt-1 font-mono text-xs tabular-nums text-zinc-600">
+                            {bnReq ? bnReq.quantityNeeded : req.quantityNeeded}{" "}
+                            ·{" "}
+                            <span className="font-semibold text-[#1B4332]">
+                              {formatBdt(req.targetFarmGateBdt)} /{" "}
+                              {bnReq ? bnReq.unit : req.unit}
+                            </span>{" "}
+                            · {bnReq ? bnReq.pickupWindow : req.pickupWindow}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handlePrefillFromDemand(req)}
+                          className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#1B4332] bg-white px-4 py-2 text-xs font-medium text-[#1B4332] transition-colors hover:bg-[#1B4332] hover:text-white whitespace-nowrap shrink-0"
+                        >
+                          {t.ratesAndSell.offerHarvest}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Publish a Direct Lot Form */}
             <div id="sell" className="lg:col-span-5">
               <div className="rounded-xl border border-zinc-200 bg-white p-6 sm:p-7">
                 <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold tracking-tight text-zinc-900">
-                  List a Harvest or Input Lot
+                  {t.ratesAndSell.sellTitle}
                 </h2>
                 <p className="mt-1 text-sm text-zinc-600">
-                  Farmers, suppliers, and cooperatives can publish direct stock
-                  with open farm-gate pricing.
+                  {t.ratesAndSell.sellSub}
                 </p>
 
-                <form onSubmit={handlePublishListing} className="mt-5 space-y-3.5">
+                <form
+                  onSubmit={handlePublishListing}
+                  className="mt-5 space-y-3.5"
+                >
                   <div>
                     <label
                       htmlFor="lot-title"
                       className="block text-xs font-medium text-zinc-700"
                     >
-                      Produce or Input Title
+                      {t.ratesAndSell.lotTitleLabel}
                     </label>
                     <input
                       id="lot-title"
                       type="text"
                       value={newTitle}
                       onChange={(e) => setNewTitle(e.target.value)}
-                      placeholder="e.g. Organic Mustard Oil Cake or Red Potatoes"
+                      placeholder={t.ratesAndSell.lotTitlePlaceholder}
                       className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                     />
                   </div>
@@ -632,7 +697,7 @@ export function ShoshyoApp() {
                         htmlFor="lot-category"
                         className="block text-xs font-medium text-zinc-700"
                       >
-                        Category
+                        {t.ratesAndSell.categoryLabel}
                       </label>
                       <select
                         id="lot-category"
@@ -642,11 +707,17 @@ export function ShoshyoApp() {
                         }
                         className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                       >
-                        <option value="Fresh Produce">Fresh Produce</option>
-                        <option value="Grains & Pulses">Grains &amp; Pulses</option>
-                        <option value="Seeds & Inputs">Seeds &amp; Inputs</option>
+                        <option value="Fresh Produce">
+                          {CATEGORY_LABELS["Fresh Produce"][lang]}
+                        </option>
+                        <option value="Grains & Pulses">
+                          {CATEGORY_LABELS["Grains & Pulses"][lang]}
+                        </option>
+                        <option value="Seeds & Inputs">
+                          {CATEGORY_LABELS["Seeds & Inputs"][lang]}
+                        </option>
                         <option value="Soil & Nutrition">
-                          Soil &amp; Nutrition
+                          {CATEGORY_LABELS["Soil & Nutrition"][lang]}
                         </option>
                       </select>
                     </div>
@@ -656,7 +727,7 @@ export function ShoshyoApp() {
                         htmlFor="lot-role"
                         className="block text-xs font-medium text-zinc-700"
                       >
-                        Seller Role
+                        {t.ratesAndSell.roleLabel}
                       </label>
                       <select
                         id="lot-role"
@@ -666,10 +737,12 @@ export function ShoshyoApp() {
                         }
                         className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                       >
-                        <option value="Farmer">Farmer</option>
-                        <option value="Input Supplier">Input Supplier</option>
+                        <option value="Farmer">{t.marketplace.farmers}</option>
+                        <option value="Input Supplier">
+                          {t.marketplace.suppliers}
+                        </option>
                         <option value="Retail Cooperative">
-                          Retail Cooperative
+                          {t.marketplace.coops}
                         </option>
                       </select>
                     </div>
@@ -681,32 +754,32 @@ export function ShoshyoApp() {
                         htmlFor="lot-seller"
                         className="block text-xs font-medium text-zinc-700"
                       >
-                        Farm or Supplier Name
+                        {t.ratesAndSell.sellerNameLabel}
                       </label>
                       <input
                         id="lot-seller"
                         type="text"
                         value={newSellerName}
                         onChange={(e) => setNewSellerName(e.target.value)}
-                        placeholder="e.g. Rangpur Krishi Samity"
+                        placeholder={t.ratesAndSell.sellerNamePlaceholder}
                         className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                       />
                     </div>
 
                     <div>
                       <label
-                        htmlFor="lot-region"
+                        htmlFor="lot-upazila"
                         className="block text-xs font-medium text-zinc-700"
                       >
-                        Origin District
+                        {t.ratesAndSell.upazilaLabel}
                       </label>
                       <input
-                        id="lot-region"
+                        id="lot-upazila"
                         type="text"
-                        value={newRegion}
-                        onChange={(e) => setNewRegion(e.target.value)}
-                        placeholder="e.g. Rangpur"
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:bg-white focus:outline-none"
+                        value={newUpazila}
+                        onChange={(e) => setNewUpazila(e.target.value)}
+                        placeholder="Bogura Sadar"
+                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                       />
                     </div>
                   </div>
@@ -717,7 +790,7 @@ export function ShoshyoApp() {
                         htmlFor="lot-unit"
                         className="block text-xs font-medium text-zinc-700"
                       >
-                        Unit
+                        {t.ratesAndSell.unitLabel}
                       </label>
                       <input
                         id="lot-unit"
@@ -734,7 +807,7 @@ export function ShoshyoApp() {
                         htmlFor="lot-price"
                         className="block text-xs font-medium text-zinc-700"
                       >
-                        Farm-Gate (BDT)
+                        {t.ratesAndSell.priceLabel}
                       </label>
                       <input
                         id="lot-price"
@@ -742,7 +815,7 @@ export function ShoshyoApp() {
                         min="1"
                         value={newFarmGatePrice}
                         onChange={(e) => setNewFarmGatePrice(e.target.value)}
-                        placeholder="65"
+                        placeholder="55"
                         className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                       />
                     </div>
@@ -752,7 +825,7 @@ export function ShoshyoApp() {
                         htmlFor="lot-stock"
                         className="block text-xs font-medium text-zinc-700"
                       >
-                        Stock Qty
+                        {t.ratesAndSell.stockLabel}
                       </label>
                       <input
                         id="lot-stock"
@@ -778,7 +851,7 @@ export function ShoshyoApp() {
                     className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#1B4332] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#143326] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332]"
                   >
                     <Plus className="h-4 w-4" />
-                    <span>Publish Lot to Marketplace</span>
+                    <span>{t.ratesAndSell.publishBtn}</span>
                   </button>
                 </form>
               </div>
@@ -786,60 +859,70 @@ export function ShoshyoApp() {
           </div>
         </section>
 
-        {/* Section 4: Direct Network Value Chain */}
+        {/* Section 4: Simplified Business Value Proposition & Ecosystem Links */}
         <section
           id="network"
           className="mx-auto max-w-[1200px] px-6 py-14 lg:py-16"
         >
-          <div className="max-w-2xl">
-            <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900">
-              Four Participants, One Transparent Ledger
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-              Every transaction on SHOSHYO separates farm-gate value from
-              transport and handling, eliminating hidden broker markups.
-            </p>
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900">
+                {t.valueProp.title}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+                {t.valueProp.subtitle}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                href="/advisory"
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-900 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap shrink-0"
+              >
+                <span>{t.valueProp.ctaAdvisory}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
+                href="/pilot"
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-900 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap shrink-0"
+              >
+                <span>{t.valueProp.ctaPilot}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-8 border-t border-zinc-200 pt-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-1 gap-8 border-t border-zinc-200 pt-8 md:grid-cols-3">
             <div>
-              <div className="font-mono text-xs text-zinc-500">01.</div>
+              <div className="font-mono text-xs text-zinc-500">
+                {t.valueProp.p1Tag}
+              </div>
               <h3 className="mt-2 text-base font-semibold text-zinc-900">
-                Farmers &amp; Collectives
+                {t.valueProp.p1Title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                Set your own farm-gate price, list fresh harvest batches by
-                grade, and reach urban retailers directly without middlemen.
+                {t.valueProp.p1Body}
               </p>
             </div>
             <div>
-              <div className="font-mono text-xs text-zinc-500">02.</div>
+              <div className="font-mono text-xs text-zinc-500">
+                {t.valueProp.p2Tag}
+              </div>
               <h3 className="mt-2 text-base font-semibold text-zinc-900">
-                Input Suppliers
+                {t.valueProp.p2Title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                Distribute germination-tested seeds, organic bio-fertilizers,
-                and drip irrigation kits straight to smallholder clusters.
+                {t.valueProp.p2Body}
               </p>
             </div>
             <div>
-              <div className="font-mono text-xs text-zinc-500">03.</div>
+              <div className="font-mono text-xs text-zinc-500">
+                {t.valueProp.p3Tag}
+              </div>
               <h3 className="mt-2 text-base font-semibold text-zinc-900">
-                Regional Retailers
+                {t.valueProp.p3Title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                Source verified crates at tiered wholesale breaks with 24-hour
-                origin-to-storefront dispatch and clear batch notes.
-              </p>
-            </div>
-            <div>
-              <div className="font-mono text-xs text-zinc-500">04.</div>
-              <h3 className="mt-2 text-base font-semibold text-zinc-900">
-                Consumers
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                Buy traceable seasonal produce and staples while seeing the
-                exact share reaching the farmer who grew it.
+                {t.valueProp.p3Body}
               </p>
             </div>
           </div>
@@ -851,29 +934,31 @@ export function ShoshyoApp() {
         <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-zinc-500 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
             <span className="font-[family-name:var(--font-display)] text-sm font-semibold text-zinc-900">
-              SHOSHYO
+              {t.brand}
             </span>
             <span aria-hidden="true">·</span>
-            <span>© 2026 SHOSHYO · MIT License</span>
+            <span>{t.footer.copyright}</span>
           </div>
           <div className="flex flex-wrap items-center gap-6">
             <a href="#marketplace" className="hover:text-zinc-900">
-              Marketplace
+              {t.nav.marketplace}
             </a>
-            <a href="#rates" className="hover:text-zinc-900">
-              Price Index
-            </a>
+            <Link href="/prices" className="hover:text-zinc-900">
+              {t.nav.prices}
+            </Link>
+            <Link href="/advisory" className="hover:text-zinc-900">
+              {t.nav.advisory}
+            </Link>
             <a href="#sell" className="hover:text-zinc-900">
-              Sell Produce
+              {t.nav.sell}
             </a>
-            <a href="#network" className="hover:text-zinc-900">
-              Direct Network
-            </a>
+            <Link href="/pilot" className="hover:text-zinc-900">
+              {t.nav.pilot}
+            </Link>
           </div>
         </div>
       </footer>
 
-      {/* Basket feedback banner */}
       {toastMessage && (
         <div
           role="status"
@@ -884,32 +969,23 @@ export function ShoshyoApp() {
           <button
             type="button"
             onClick={() => {
-              setToastMessage(null);
+              dismissToast();
               setIsBasketOpen(true);
             }}
             className="text-emerald-300 underline underline-offset-2 hover:text-emerald-200 whitespace-nowrap"
           >
-            Open Basket
+            {lang === "bn" ? "ঝুড়ি দেখুন" : "Open Basket"}
           </button>
         </div>
       )}
 
       <ProductDetailModal
         listing={activeListing}
-        currency={currency}
         onClose={() => setActiveListing(null)}
-        onAddToBasket={handleAddToBasket}
+        onAddToBasket={addToBasket}
       />
 
-      <BasketDrawer
-        isOpen={isBasketOpen}
-        items={basketItems}
-        currency={currency}
-        onClose={() => setIsBasketOpen(false)}
-        onUpdateQty={handleUpdateQty}
-        onRemoveItem={handleRemoveItem}
-        onClearBasket={() => setBasketItems([])}
-      />
+      <BasketDrawer />
     </div>
   );
 }

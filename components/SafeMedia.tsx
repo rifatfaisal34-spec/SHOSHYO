@@ -7,7 +7,7 @@ import { Droplets, Sprout } from "lucide-react";
 interface SafeMediaProps {
   src?: StaticImageData;
   alt: string;
-  visualKind?: "irrigation";
+  visualKind?: "irrigation" | "bioprotect";
   title?: string;
   subtitle?: string;
   priority?: boolean;
@@ -25,15 +25,23 @@ export function SafeMedia({
 }: SafeMediaProps) {
   const [hasError, setHasError] = useState(false);
 
-  if (visualKind === "irrigation" || !src || hasError) {
+  if (
+    visualKind === "irrigation" ||
+    visualKind === "bioprotect" ||
+    !src ||
+    hasError
+  ) {
     const isIrrigation = visualKind === "irrigation";
+    const isBioProtect = visualKind === "bioprotect";
     return (
       <div
         className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#ECEAE3] p-6 text-zinc-900 ${className}`}
       >
         <div className="flex items-center justify-between text-xs font-medium tracking-wide text-zinc-600">
           <span className="uppercase">{subtitle || "Field Hardware"}</span>
-          <span className="font-mono tabular-nums text-zinc-500">16MM · UV</span>
+          <span className="font-mono tabular-nums text-zinc-500">
+            {isBioProtect ? "ZERO-RESIDUE" : "16MM · UV"}
+          </span>
         </div>
 
         <div className="my-auto flex flex-col items-start gap-3">
@@ -50,8 +58,12 @@ export function SafeMedia({
         </div>
 
         <div className="flex items-center justify-between border-t border-zinc-300/70 pt-3 text-xs text-zinc-600">
-          <span>0.25 Acre Coverage</span>
-          <span className="font-mono tabular-nums">400m Lateral</span>
+          <span>
+            {isBioProtect ? "10 Traps · 1 Acre Plot" : "0.25 Acre Coverage"}
+          </span>
+          <span className="font-mono tabular-nums">
+            {isBioProtect ? "60-Day Lure" : "400m Lateral"}
+          </span>
         </div>
       </div>
     );

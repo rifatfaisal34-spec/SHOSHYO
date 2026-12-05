@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-noto-sans), var(--font-noto-bengali), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-noto-sans), var(--font-noto-bengali), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), var(--font-noto-bengali), ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -20,7 +20,7 @@
   }
 
   body {
-    font-family: var(--font-sans);
+    font-family: var(--font-noto-sans), var(--font-noto-bengali), -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: #FAF9F6;
     color: #18181B;
     -webkit-font-smoothing: antialiased;

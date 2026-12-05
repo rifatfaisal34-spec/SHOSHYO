@@ -2,33 +2,53 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { X, Minus, Plus, Check } from "lucide-react";
 import {
-  type CurrencyCode,
+  X,
+  Minus,
+  Plus,
+  Check,
+  ShieldCheck,
+  MessageSquare,
+} from "lucide-react";
+import {
   type MarketplaceListing,
-  formatCurrency,
+  formatBdt,
   getUnitPriceForQty,
 } from "@/lib/marketplace-data";
+import {
+  CATEGORY_LABELS,
+  LISTING_BN,
+  ROLE_LABELS,
+  UI_TEXT,
+} from "@/lib/i18n";
+import { useMarketplace } from "./MarketplaceProvider";
 import { SafeMedia } from "./SafeMedia";
 
 interface ProductDetailModalProps {
   listing: MarketplaceListing | null;
-  currency: CurrencyCode;
   onClose: () => void;
   onAddToBasket: (listing: MarketplaceListing, qty: number) => void;
 }
 
 export function ProductDetailModal({
   listing,
-  currency,
   onClose,
   onAddToBasket,
 }: ProductDetailModalProps) {
+  const { lang } = useMarketplace();
   const [qty, setQty] = useState(1);
+  const [showConnectForm, setShowConnectForm] = useState(false);
+  const [senderName, setSenderName] = useState("");
+  const [senderPhone, setSenderPhone] = useState("");
+  const [inquiryNote, setInquiryNote] = useState("");
+  const [inquirySentMsg, setInquirySentMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (listing) {
       setQty(1);
+      setShowConnectForm(false);
+      setInquirySentMsg(null);
+      setInquiryNote("");
     }
   }, [listing]);
 
@@ -43,10 +63,40 @@ export function ProductDetailModal({
 
   if (!listing) return null;
 
+  const t = UI_TEXT[lang].modal;
+  const bnItem = lang === "bn" ? LISTING_BN[listing.id] : undefined;
+  const displayTitle = bnItem?.title || listing.title;
+  const displayUnit = bnItem?.unit || listing.unit;
+  const displayGrade = bnItem?.gradeLabel || listing.gradeLabel;
+  const displayDesc = bnItem?.description || listing.description;
+  const displayCategory =
+    CATEGORY_LABELS[listing.category]?.[lang] || listing.category;
+  const displayRole = ROLE_LABELS[listing.sellerRole]?.[lang] || listing.sellerRole;
+
   const pricing = getUnitPriceForQty(listing, qty);
   const lineTotalBdt = pricing.discountedUnitBdt * qty;
   const retailSavingsBdt =
     (listing.retailBenchmarkBdt - pricing.discountedUnitBdt) * qty;
+
+  const handleSendInquiry = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!senderName.trim() || !senderPhone.trim()) {
+      setInquirySentMsg(
+        lang === "bn"
+          ? "যোগাযোগের জন্য আপনার নাম ও মোবাইল নম্বর দিন।"
+          : "Please enter your name and mobile number to connect."
+      );
+      return;
+    }
+    setInquirySentMsg(
+      lang === "bn"
+        ? `${listing.sellerName} (${listing.upazila})-এর কাছে আপনার অনুরোধ পাঠানো হয়েছে। শীঘ্রই ${senderPhone.trim()} নম্বরে যোগাযোগ করা হবে।`
+        : `Direct connection request sent to ${listing.sellerName} (${listing.upazila}). Expect callback on ${senderPhone.trim()}.`
+    );
+    setSenderName("");
+    setSenderPhone("");
+    setInquiryNote("");
+  };
 
   return (
     <AnimatePresence>
@@ -84,10 +134,10 @@ export function ProductDetailModal({
           <div className="relative min-h-[260px] bg-[#F1EFEA] lg:col-span-5 lg:min-h-full">
             <SafeMedia
               src={listing.image}
-              alt={listing.title}
+              alt={displayTitle}
               visualKind={listing.visualKind}
-              title={listing.title}
-              subtitle={listing.category}
+              title={displayTitle}
+              subtitle={displayCategory}
             />
           </div>
 
@@ -95,111 +145,204 @@ export function ProductDetailModal({
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
                 <span className="font-medium uppercase tracking-wider text-zinc-700">
-                  {listing.category}
+                  {displayCategory}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span>{listing.sellerRole}</span>
+                <span>{displayRole}</span>
                 <span aria-hidden="true">·</span>
-                <span>{listing.originRegion}</span>
+                <span>
+                  {listing.upazila}, {listing.originRegion}
+                </span>
               </div>
 
               <h2
                 id="product-modal-title"
                 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold leading-tight text-zinc-900"
               >
-                {listing.title}
+                {displayTitle}
               </h2>
 
-              <p className="mt-2 text-sm text-zinc-600">
-                Supplied directly by{" "}
-                <span className="font-medium text-zinc-900">
-                  {listing.sellerName}
-                </span>{" "}
-                · {listing.harvestOrBatchNote}
-              </p>
-
-              <p className="mt-4 text-sm leading-relaxed text-zinc-700">
-                {listing.description}
-              </p>
-
-              <div className="mt-6 border-t border-zinc-200 pt-5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                  Transparent Unit Breakdown (per {listing.unit})
-                </h3>
-                <dl className="mt-3 space-y-2 text-sm">
-                  <div className="flex items-center justify-between">
-                    <dt className="text-zinc-600">
-                      Direct Farm-Gate / Supplier Payout
-                    </dt>
-                    <dd className="font-mono tabular-nums text-zinc-900">
-                      {formatCurrency(listing.farmGatePriceBdt, currency)}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <dt className="text-zinc-600">
-                      Crate Handling &amp; Direct Logistics
-                    </dt>
-                    <dd className="font-mono tabular-nums text-zinc-900">
-                      {formatCurrency(listing.platformLogisticsBdt, currency)}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between border-t border-zinc-200/80 pt-2 font-medium">
-                    <dt className="text-zinc-900">
-                      Your Price ({pricing.activeTierLabel})
-                    </dt>
-                    <dd className="font-mono tabular-nums text-[#1B4332]">
-                      {formatCurrency(pricing.discountedUnitBdt, currency)}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between text-xs text-zinc-500">
-                    <dt>Conventional Urban Retail Benchmark</dt>
-                    <dd className="font-mono tabular-nums line-through">
-                      {formatCurrency(listing.retailBenchmarkBdt, currency)}
-                    </dd>
-                  </div>
-                </dl>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-zinc-600">
+                <span>
+                  <span className="font-medium text-zinc-900">
+                    {listing.sellerName}
+                  </span>{" "}
+                  · {displayGrade}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowConnectForm((v) => !v)}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1B4332] hover:underline"
+                >
+                  <MessageSquare className="h-3.5 w-3.5" />
+                  <span>
+                    {showConnectForm ? t.viewBreakdown : t.connectDirectly}
+                  </span>
+                </button>
               </div>
 
-              <div className="mt-5">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                  Volume Pricing Tiers
-                </h3>
-                <div className="mt-2 grid grid-cols-3 gap-2">
-                  {listing.bulkTiers.map((tier) => {
-                    const isActive =
-                      pricing.activeTierLabel === tier.label;
-                    return (
-                      <button
-                        key={tier.label}
-                        type="button"
-                        onClick={() => setQty(tier.minQty)}
-                        className={`rounded-lg border px-3 py-2 text-left transition-colors ${
-                          isActive
-                            ? "border-[#1B4332] bg-[#1B4332]/5 text-zinc-900"
-                            : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-xs font-medium">
-                          <span>{tier.minQty}+ {listing.unit.split(" ")[0]}</span>
-                          {isActive && (
-                            <Check className="h-3.5 w-3.5 text-[#1B4332]" />
-                          )}
-                        </div>
-                        <div className="mt-0.5 font-mono text-xs tabular-nums text-zinc-500">
-                          {tier.discountPercent > 0
-                            ? `${tier.discountPercent}% off`
-                            : "Standard"}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              {showConnectForm ? (
+                <form
+                  onSubmit={handleSendInquiry}
+                  className="mt-5 space-y-3 border-t border-zinc-200 pt-5"
+                >
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                    {t.inquiryTitle} ({listing.sellerName})
+                  </h3>
+                  <p className="text-xs text-zinc-600">{t.inquiryDesc}</p>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      value={senderName}
+                      onChange={(e) => setSenderName(e.target.value)}
+                      placeholder={
+                        lang === "bn"
+                          ? "আপনার নাম বা প্রতিষ্ঠান"
+                          : "Your name or storefront"
+                      }
+                      aria-label="Your name or storefront"
+                      className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:outline-none"
+                    />
+                    <input
+                      type="tel"
+                      value={senderPhone}
+                      onChange={(e) => setSenderPhone(e.target.value)}
+                      placeholder={
+                        lang === "bn"
+                          ? "মোবাইল / বিকাশ নম্বর"
+                          : "Mobile / bKash number"
+                      }
+                      aria-label="Mobile number"
+                      className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:outline-none"
+                    />
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={inquiryNote}
+                    onChange={(e) => setInquiryNote(e.target.value)}
+                    placeholder={
+                      lang === "bn"
+                        ? `${displayTitle} সম্পর্কে আপনার প্রশ্ন লিখুন...`
+                        : `Message about ${listing.title}...`
+                    }
+                    aria-label="Message to seller"
+                    className="w-full rounded-lg border border-zinc-300 bg-white p-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:outline-none"
+                  />
+                  {inquirySentMsg && (
+                    <p className="text-xs font-medium text-[#1B4332]">
+                      {inquirySentMsg}
+                    </p>
+                  )}
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#1B4332] px-4 py-2 text-xs font-medium text-white hover:bg-[#143326]"
+                  >
+                    {t.sendInquiry}
+                  </button>
+                </form>
+              ) : (
+                <>
+                  <p className="mt-4 text-sm leading-relaxed text-zinc-700">
+                    {displayDesc}
+                  </p>
+
+                  <div className="mt-5 border-t border-zinc-200 pt-4">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                      {t.breakdownTitle} ({displayUnit})
+                    </h3>
+                    <dl className="mt-3 space-y-2 text-sm">
+                      <div className="flex items-center justify-between">
+                        <dt className="text-zinc-600">{t.farmGatePayout}</dt>
+                        <dd className="font-mono tabular-nums text-zinc-900">
+                          {formatBdt(listing.farmGatePriceBdt)}
+                        </dd>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <dt className="text-zinc-600">
+                          {t.tieredCommission} ({pricing.commissionRatePct}%)
+                        </dt>
+                        <dd className="font-mono tabular-nums text-zinc-900">
+                          {formatBdt(pricing.commissionPerUnitBdt)}
+                        </dd>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <dt className="text-zinc-600">{t.logisticsFee}</dt>
+                        <dd className="font-mono tabular-nums text-zinc-900">
+                          {formatBdt(listing.platformLogisticsBdt)}
+                        </dd>
+                      </div>
+                      <div className="flex items-center justify-between border-t border-zinc-200/80 pt-2 font-medium">
+                        <dt className="text-zinc-900">
+                          {t.yourPrice} ({pricing.activeTierLabel})
+                        </dt>
+                        <dd className="font-mono tabular-nums text-[#1B4332]">
+                          {formatBdt(pricing.discountedUnitBdt)}
+                        </dd>
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-zinc-500">
+                        <dt>{t.urbanRetail}</dt>
+                        <dd className="font-mono tabular-nums line-through">
+                          {formatBdt(listing.retailBenchmarkBdt)}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+
+                  <div className="mt-4 flex items-start gap-2.5 border-t border-zinc-200/80 pt-4 text-xs text-zinc-600">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1B4332]" />
+                    <span>{t.qaBanner}</span>
+                  </div>
+
+                  <div className="mt-4">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                      {t.volumeTiers}
+                    </h3>
+                    <div className="mt-2 grid grid-cols-3 gap-2">
+                      {listing.bulkTiers.map((tier) => {
+                        const isActive =
+                          pricing.activeTierLabel === tier.label;
+                        return (
+                          <button
+                            key={tier.label}
+                            type="button"
+                            onClick={() => setQty(tier.minQty)}
+                            className={`rounded-lg border px-3 py-2 text-left transition-colors ${
+                              isActive
+                                ? "border-[#1B4332] bg-[#1B4332]/5 text-zinc-900"
+                                : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
+                            }`}
+                          >
+                            <span className="flex items-center justify-between text-xs font-medium">
+                              <span>
+                                {tier.minQty}+ {displayUnit.split(" ")[0]}
+                              </span>
+                              {isActive && (
+                                <Check className="h-3.5 w-3.5 text-[#1B4332]" />
+                              )}
+                            </span>
+                            <span className="mt-0.5 block font-mono text-xs tabular-nums text-zinc-500">
+                              {tier.discountPercent > 0
+                                ? `${tier.discountPercent}% ${
+                                    lang === "bn" ? "ছাড়" : "off"
+                                  }`
+                                : lang === "bn"
+                                  ? "সাধারণ"
+                                  : "Standard"}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="mt-6 flex flex-col gap-4 border-t border-zinc-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
-                <span className="text-xs font-medium text-zinc-600">Qty</span>
+                <span className="text-xs font-medium text-zinc-600">
+                  {t.qty}
+                </span>
                 <div className="inline-flex items-center rounded-lg border border-zinc-300 bg-white">
                   <button
                     type="button"
@@ -224,7 +367,7 @@ export function ProductDetailModal({
                   </button>
                 </div>
                 <span className="font-mono text-xs tabular-nums text-zinc-500">
-                  {listing.stockQty} in stock
+                  {listing.stockQty} {t.inStock}
                 </span>
               </div>
 
@@ -236,18 +379,17 @@ export function ProductDetailModal({
                 }}
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#1B4332] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#143326] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332] whitespace-nowrap shrink-0"
               >
-                <span>Add to Basket</span>
+                <span>{t.addToBasket}</span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono tabular-nums">
-                  {formatCurrency(lineTotalBdt, currency)}
+                  {formatBdt(lineTotalBdt)}
                 </span>
               </button>
             </div>
 
             {retailSavingsBdt > 0 && (
               <p className="mt-2 text-right font-mono text-xs tabular-nums text-zinc-500">
-                Saves {formatCurrency(retailSavingsBdt, currency)} vs. urban
-                retail benchmark
+                {t.savesPrefix} {formatBdt(retailSavingsBdt)} {t.savesSuffix}
               </p>
             )}
           </div>
