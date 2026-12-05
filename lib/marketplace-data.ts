@@ -11,8 +11,30 @@ import produceMangoesImg from "@/src/assets/images/produce_mango_crates_17964743
 export type Category =
   | "Fresh Produce"
   | "Grains & Pulses"
-  | "Seeds & Inputs"
-  | "Soil & Nutrition";
+  | "Seeds & Seedlings"
+  | "Pesticides & Crop Protection"
+  | "Fertilizers & Soil Nutrition"
+  | "Farming Equipment";
+
+export const HARVEST_CATEGORIES: Category[] = [
+  "Fresh Produce",
+  "Grains & Pulses",
+];
+
+export const INPUT_CATEGORIES: Category[] = [
+  "Seeds & Seedlings",
+  "Pesticides & Crop Protection",
+  "Fertilizers & Soil Nutrition",
+  "Farming Equipment",
+];
+
+export type VisualKind =
+  | "irrigation"
+  | "bioprotect"
+  | "seeds"
+  | "pesticide"
+  | "fertilizer"
+  | "equipment";
 
 export type SellerRole = "Farmer" | "Input Supplier" | "Retail Cooperative";
 
@@ -45,7 +67,7 @@ export interface MarketplaceListing {
   harvestOrBatchNote: string;
   description: string;
   image?: StaticImageData;
-  visualKind?: "irrigation" | "bioprotect";
+  visualKind?: VisualKind;
   bulkTiers: BulkTier[];
 }
 
@@ -96,6 +118,9 @@ export interface ImplementationPhase {
 }
 
 export const INITIAL_LISTINGS: MarketplaceListing[] = [
+  // ==========================================================
+  // PART 1: WHAT FARMERS SELL (Fresh Produce & Grains/Pulses)
+  // ==========================================================
   {
     id: "lot-brinjal-01",
     title: "Deshi Tal & Lomba Begun (Purple Brinjal)",
@@ -198,7 +223,7 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
   },
   {
     id: "lot-rice-02",
-    title: "Aromatic Long-Grain Golden Rice",
+    title: "Aromatic Long-Grain Golden Rice (Dinajpur)",
     category: "Grains & Pulses",
     sellerName: "Dinajpur Paddy Millers",
     sellerRole: "Retail Cooperative",
@@ -219,56 +244,6 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
       { minQty: 1, label: "Single Sack (1–4)", discountPercent: 0 },
       { minQty: 5, label: "Storefront Lot (5–19)", discountPercent: 5 },
       { minQty: 20, label: "Bulk Pallet (20+)", discountPercent: 10 },
-    ],
-  },
-  {
-    id: "lot-seeds-03",
-    title: "Hybrid Maize & Vegetable Seed Pack",
-    category: "Seeds & Inputs",
-    sellerName: "Barind Agri-Input House",
-    sellerRole: "Input Supplier",
-    originRegion: "Gazipur, Dhaka",
-    upazila: "Bogura Sadar",
-    unit: "1 kg pack",
-    unitWeightKg: 1,
-    farmGatePriceBdt: 410,
-    platformLogisticsBdt: 25,
-    retailBenchmarkBdt: 540,
-    stockQty: 310,
-    gradeLabel: "94% Germination Certified",
-    harvestOrBatchNote: "Sealed kraft moisture pouch",
-    description:
-      "Certified high-yield hybrid maize and seasonal vegetable seed bundle sealed in moisture-barrier kraft pouches with sowing depth and spacing guides.",
-    image: inputSeedsImg,
-    bulkTiers: [
-      { minQty: 1, label: "Smallholder (1–9 kg)", discountPercent: 0 },
-      { minQty: 10, label: "Co-op Bundle (10–49 kg)", discountPercent: 6 },
-      { minQty: 50, label: "Dealer Pack (50+ kg)", discountPercent: 11 },
-    ],
-  },
-  {
-    id: "lot-compost-04",
-    title: "Enriched Organic Vermicompost Bio-Fertilizer",
-    category: "Soil & Nutrition",
-    sellerName: "Mymensingh Bio-Soil Works",
-    sellerRole: "Input Supplier",
-    originRegion: "Mymensingh",
-    upazila: "Mymensingh Sadar",
-    unit: "5 kg bag",
-    unitWeightKg: 5,
-    farmGatePriceBdt: 165,
-    platformLogisticsBdt: 20,
-    retailBenchmarkBdt: 245,
-    stockQty: 520,
-    gradeLabel: "Lab-Tested NPK",
-    harvestOrBatchNote: "2mm sieved humus",
-    description:
-      "Fine-screened organic vermicompost rich in beneficial soil microbes and humic matter. Improves water retention and root uptake across vegetable beds.",
-    image: inputFertilizerImg,
-    bulkTiers: [
-      { minQty: 1, label: "Plot Bag (1–9 bags)", discountPercent: 0 },
-      { minQty: 10, label: "Acre Supply (10–49 bags)", discountPercent: 8 },
-      { minQty: 50, label: "Farm Tonnage (50+ bags)", discountPercent: 14 },
     ],
   },
   {
@@ -296,10 +271,251 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
       { minQty: 25, label: "Wholesale (25+ crates)", discountPercent: 12 },
     ],
   },
+
+  // ==========================================================
+  // PART 2A: SEEDS & SEEDLINGS (Farmers Buy)
+  // ==========================================================
+  {
+    id: "lot-seeds-03",
+    title: "Hybrid Maize & Vegetable Seed Pack",
+    category: "Seeds & Seedlings",
+    sellerName: "Barind Agri-Input House",
+    sellerRole: "Input Supplier",
+    originRegion: "Gazipur, Dhaka",
+    upazila: "Bogura Sadar",
+    unit: "1 kg pack",
+    unitWeightKg: 1,
+    farmGatePriceBdt: 410,
+    platformLogisticsBdt: 25,
+    retailBenchmarkBdt: 540,
+    stockQty: 310,
+    gradeLabel: "94% Germination Certified",
+    harvestOrBatchNote: "Sealed kraft moisture pouch",
+    description:
+      "Certified high-yield hybrid maize and seasonal vegetable seed bundle sealed in moisture-barrier kraft pouches with sowing depth and spacing guides.",
+    image: inputSeedsImg,
+    bulkTiers: [
+      { minQty: 1, label: "Smallholder (1–9 kg)", discountPercent: 0 },
+      { minQty: 10, label: "Co-op Bundle (10–49 kg)", discountPercent: 6 },
+      { minQty: 50, label: "Dealer Pack (50+ kg)", discountPercent: 11 },
+    ],
+  },
+  {
+    id: "lot-seeds-paddy-08",
+    title: "BRRI Dhan-50 (Banglamati) Certified Seed",
+    category: "Seeds & Seedlings",
+    sellerName: "Dinajpur Seed Foundation",
+    sellerRole: "Input Supplier",
+    originRegion: "Dinajpur, Rangpur",
+    upazila: "Dinajpur Sadar",
+    unit: "10 kg bag",
+    unitWeightKg: 10,
+    farmGatePriceBdt: 680,
+    platformLogisticsBdt: 45,
+    retailBenchmarkBdt: 860,
+    stockQty: 190,
+    gradeLabel: "BADC Tag · 95% Purity",
+    harvestOrBatchNote: "Foundation grade Aman/Boro seed",
+    description:
+      "Germination-tested fragrant BRRI Dhan-50 (বাংলামতি) foundation paddy seed packed in moisture-sealed 10 kg bags with clear nursery soaking instructions.",
+    visualKind: "seeds",
+    bulkTiers: [
+      { minQty: 1, label: "1 Acre (1–2 bags)", discountPercent: 0 },
+      { minQty: 3, label: "Cluster (3–9 bags)", discountPercent: 6 },
+      { minQty: 10, label: "Co-op (10+ bags)", discountPercent: 12 },
+    ],
+  },
+  {
+    id: "lot-seeds-winter-09",
+    title: "Bogura Winter Vegetable Nursery Seed Kit",
+    category: "Seeds & Seedlings",
+    sellerName: "Shibganj Seed Mart",
+    sellerRole: "Input Supplier",
+    originRegion: "Bogura, Rajshahi",
+    upazila: "Bogura Sadar",
+    unit: "500 g combo box",
+    unitWeightKg: 0.5,
+    farmGatePriceBdt: 520,
+    platformLogisticsBdt: 25,
+    retailBenchmarkBdt: 710,
+    stockQty: 260,
+    gradeLabel: "BARI Hybrid · Disease Tolerant",
+    harvestOrBatchNote: "Begun, Sheem & Roma Tomato combo",
+    description:
+      "All-in-one Rabi vegetable seed kit containing BARI high-yield brinjal, country bean, and bacterial-wilt tolerant tomato varieties tailored for Bogura loamy soils.",
+    visualKind: "seeds",
+    bulkTiers: [
+      { minQty: 1, label: "Single Plot (1–4 boxes)", discountPercent: 0 },
+      { minQty: 5, label: "Farmer Group (5–19)", discountPercent: 7 },
+      { minQty: 20, label: "Dealer (20+ boxes)", discountPercent: 12 },
+    ],
+  },
+
+  // ==========================================================
+  // PART 2B: PESTICIDES & CROP PROTECTION (Farmers Buy)
+  // ==========================================================
+  {
+    id: "lot-pheromone-07",
+    title: "Pheromone Trap & Bio-Shield Crop Kit (10-Pack)",
+    category: "Pesticides & Crop Protection",
+    sellerName: "Barind Agri-Input House",
+    sellerRole: "Input Supplier",
+    originRegion: "Bogura, Rajshahi",
+    upazila: "Bogura Sadar",
+    unit: "10-trap pack",
+    unitWeightKg: 2,
+    farmGatePriceBdt: 680,
+    platformLogisticsBdt: 40,
+    retailBenchmarkBdt: 920,
+    stockQty: 195,
+    gradeLabel: "Zero-Residue Bio Control",
+    harvestOrBatchNote: "60-day cuelure + methyl eugenol",
+    description:
+      "Climate-smart pheromone trap bundle protecting tomato, cucurbit, and mango plots against fruit flies without synthetic chemical sprays—improving export & retail grade compliance.",
+    visualKind: "bioprotect",
+    bulkTiers: [
+      { minQty: 1, label: "1 Acre Pack (1–2)", discountPercent: 0 },
+      { minQty: 3, label: "Cluster Pack (3–9)", discountPercent: 8 },
+      { minQty: 10, label: "Dealer Pack (10+)", discountPercent: 15 },
+    ],
+  },
+  {
+    id: "lot-pest-neem-10",
+    title: "Cold-Pressed Neem Bio-Pesticide (Azadirachtin)",
+    category: "Pesticides & Crop Protection",
+    sellerName: "Barind Agri-Input House",
+    sellerRole: "Input Supplier",
+    originRegion: "Rajshahi",
+    upazila: "Bogura Sadar",
+    unit: "1 litre bottle",
+    unitWeightKg: 1,
+    farmGatePriceBdt: 460,
+    platformLogisticsBdt: 30,
+    retailBenchmarkBdt: 640,
+    stockQty: 240,
+    gradeLabel: "1500 PPM · DAE Registered",
+    harvestOrBatchNote: "Safe 24h pre-harvest interval",
+    description:
+      "Botanical Azadirachtin 1500 ppm neem extract controlling whiteflies, aphids, jassids, and red mites on brinjal, country beans, and chillies without leaving toxic harvest residue.",
+    visualKind: "pesticide",
+    bulkTiers: [
+      { minQty: 1, label: "Standard (1–5 L)", discountPercent: 0 },
+      { minQty: 6, label: "Cluster (6–19 L)", discountPercent: 7 },
+      { minQty: 20, label: "Co-op Carton (20+ L)", discountPercent: 13 },
+    ],
+  },
+  {
+    id: "lot-pest-blight-11",
+    title: "Copper Fungicide & Potato Late-Blight Shield",
+    category: "Pesticides & Crop Protection",
+    sellerName: "Jashore Crop Guard",
+    sellerRole: "Input Supplier",
+    originRegion: "Jashore, Khulna",
+    upazila: "Jashore Sadar",
+    unit: "500 g pouch",
+    unitWeightKg: 0.5,
+    farmGatePriceBdt: 340,
+    platformLogisticsBdt: 25,
+    retailBenchmarkBdt: 470,
+    stockQty: 320,
+    gradeLabel: "50% WP · Fog & Rain Shield",
+    harvestOrBatchNote: "Foliar spray for alu & tomato",
+    description:
+      "Broad-spectrum wettable copper oxychloride fungicide protecting winter new potatoes and field tomatoes from foggy-weather late blight and bacterial leaf spot.",
+    visualKind: "pesticide",
+    bulkTiers: [
+      { minQty: 1, label: "Plot Pouch (1–9)", discountPercent: 0 },
+      { minQty: 10, label: "Cluster Box (10–29)", discountPercent: 6 },
+      { minQty: 30, label: "Wholesale (30+)", discountPercent: 12 },
+    ],
+  },
+
+  // ==========================================================
+  // PART 2C: FERTILIZERS & SOIL NUTRITION (Farmers Buy)
+  // ==========================================================
+  {
+    id: "lot-compost-04",
+    title: "Enriched Organic Vermicompost Bio-Fertilizer",
+    category: "Fertilizers & Soil Nutrition",
+    sellerName: "Mymensingh Bio-Soil Works",
+    sellerRole: "Input Supplier",
+    originRegion: "Mymensingh",
+    upazila: "Mymensingh Sadar",
+    unit: "5 kg bag",
+    unitWeightKg: 5,
+    farmGatePriceBdt: 165,
+    platformLogisticsBdt: 20,
+    retailBenchmarkBdt: 245,
+    stockQty: 520,
+    gradeLabel: "Lab-Tested NPK",
+    harvestOrBatchNote: "2mm sieved humus",
+    description:
+      "Fine-screened organic vermicompost rich in beneficial soil microbes and humic matter. Improves water retention and root uptake across vegetable beds.",
+    image: inputFertilizerImg,
+    bulkTiers: [
+      { minQty: 1, label: "Plot Bag (1–9 bags)", discountPercent: 0 },
+      { minQty: 10, label: "Acre Supply (10–49 bags)", discountPercent: 8 },
+      { minQty: 50, label: "Farm Tonnage (50+ bags)", discountPercent: 14 },
+    ],
+  },
+  {
+    id: "lot-fert-micro-12",
+    title: "Chelated Boron + Zinc Soil Micronutrient Pack",
+    category: "Fertilizers & Soil Nutrition",
+    sellerName: "Mymensingh Bio-Soil Works",
+    sellerRole: "Input Supplier",
+    originRegion: "Mymensingh",
+    upazila: "Bogura Sadar",
+    unit: "2 kg pack",
+    unitWeightKg: 2,
+    farmGatePriceBdt: 390,
+    platformLogisticsBdt: 25,
+    retailBenchmarkBdt: 520,
+    stockQty: 275,
+    gradeLabel: "Chelated Zn + Solubor B",
+    harvestOrBatchNote: "Prevents flower & curd drop",
+    description:
+      "Essential Bangladeshi soil micronutrient blend supplying chelated zinc and boron—eliminates hollow-stem in cauliflower, fruit cracking in tomatoes, and zinc deficiency in rice.",
+    visualKind: "fertilizer",
+    bulkTiers: [
+      { minQty: 1, label: "1 Acre (1–4 packs)", discountPercent: 0 },
+      { minQty: 5, label: "Cluster (5–19 packs)", discountPercent: 7 },
+      { minQty: 20, label: "Dealer (20+ packs)", discountPercent: 12 },
+    ],
+  },
+  {
+    id: "lot-fert-npk-13",
+    title: "Balanced Root-Boost NPK + Humic Granules",
+    category: "Fertilizers & Soil Nutrition",
+    sellerName: "Gazipur Soil Lab Co-op",
+    sellerRole: "Input Supplier",
+    originRegion: "Gazipur, Dhaka",
+    upazila: "Bogura Sadar",
+    unit: "25 kg sack",
+    unitWeightKg: 25,
+    farmGatePriceBdt: 1380,
+    platformLogisticsBdt: 80,
+    retailBenchmarkBdt: 1750,
+    stockQty: 145,
+    gradeLabel: "Slow-Release 15-15-15 + Humic",
+    harvestOrBatchNote: "Basal & top-dress granules",
+    description:
+      "Granulated balanced NPK enriched with potassium humate to reduce urea leaching in monsoon and sandy-loam soils while supporting sturdy fruiting.",
+    visualKind: "fertilizer",
+    bulkTiers: [
+      { minQty: 1, label: "Single Sack (1–4)", discountPercent: 0 },
+      { minQty: 5, label: "Cluster (5–19)", discountPercent: 6 },
+      { minQty: 20, label: "Co-op Truck (20+)", discountPercent: 11 },
+    ],
+  },
+
+  // ==========================================================
+  // PART 2D: FARMING EQUIPMENT & IRRIGATION (Farmers Buy)
+  // ==========================================================
   {
     id: "lot-drip-06",
     title: "Gravity-Fed Micro Drip Irrigation Kit (0.25 Acre)",
-    category: "Seeds & Inputs",
+    category: "Farming Equipment",
     sellerName: "Jashore Field Engineering",
     sellerRole: "Input Supplier",
     originRegion: "Jashore, Khulna",
@@ -322,28 +538,53 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
     ],
   },
   {
-    id: "lot-pheromone-07",
-    title: "Pheromone Trap & Bio-Shield Crop Kit (10-Pack)",
-    category: "Seeds & Inputs",
-    sellerName: "Barind Agri-Input House",
+    id: "lot-equip-sprayer-14",
+    title: "16L Rechargeable Battery Knapsack Sprayer",
+    category: "Farming Equipment",
+    sellerName: "Jashore Field Engineering",
+    sellerRole: "Input Supplier",
+    originRegion: "Jashore, Khulna",
+    upazila: "Bogura Sadar",
+    unit: "complete unit",
+    unitWeightKg: 6.5,
+    farmGatePriceBdt: 2450,
+    platformLogisticsBdt: 120,
+    retailBenchmarkBdt: 3250,
+    stockQty: 84,
+    gradeLabel: "12V 8Ah · 4 Brass Nozzles",
+    harvestOrBatchNote: "12-tank spray per charge",
+    description:
+      "Heavy-duty 16-litre cordless agricultural knapsack sprayer with 12V rechargeable battery, pressure regulator, stainless lance, and 4 interchangeable mist nozzles.",
+    visualKind: "equipment",
+    bulkTiers: [
+      { minQty: 1, label: "Individual (1–2 units)", discountPercent: 0 },
+      { minQty: 3, label: "Group Buy (3–9 units)", discountPercent: 6 },
+      { minQty: 10, label: "Co-op Order (10+ units)", discountPercent: 11 },
+    ],
+  },
+  {
+    id: "lot-equip-scale-15",
+    title: "100 kg Digital Field Scale + 4 Harvest Crates",
+    category: "Farming Equipment",
+    sellerName: "Bogura Agri Hardware",
     sellerRole: "Input Supplier",
     originRegion: "Bogura, Rajshahi",
     upazila: "Bogura Sadar",
-    unit: "10-trap pack",
-    unitWeightKg: 2,
-    farmGatePriceBdt: 680,
-    platformLogisticsBdt: 40,
-    retailBenchmarkBdt: 920,
-    stockQty: 195,
-    gradeLabel: "Zero-Residue Bio Control",
-    harvestOrBatchNote: "60-day cuelure + methyl eugenol",
+    unit: "scale + 4 crates",
+    unitWeightKg: 11,
+    farmGatePriceBdt: 1850,
+    platformLogisticsBdt: 95,
+    retailBenchmarkBdt: 2480,
+    stockQty: 92,
+    gradeLabel: "±20g Accuracy · HDPE Crates",
+    harvestOrBatchNote: "Anti-dhorta farm-gate weighing",
     description:
-      "Climate-smart pheromone trap bundle protecting tomato, cucurbit, and mango plots against fruit flies without synthetic chemical sprays—improving export & retail grade compliance.",
-    visualKind: "bioprotect",
+      "Backlit 100 kg steel-hook digital hanging scale paired with 4 stackable ventilated 25 kg HDPE harvest crates so farmers verify exact lot weights before truck pickup.",
+    visualKind: "equipment",
     bulkTiers: [
-      { minQty: 1, label: "1 Acre Pack (1–2)", discountPercent: 0 },
-      { minQty: 3, label: "Cluster Pack (3–9)", discountPercent: 8 },
-      { minQty: 10, label: "Dealer Pack (10+)", discountPercent: 15 },
+      { minQty: 1, label: "Farm Set (1–2 sets)", discountPercent: 0 },
+      { minQty: 3, label: "Cluster Set (3–9 sets)", discountPercent: 7 },
+      { minQty: 10, label: "Hub Bulk (10+ sets)", discountPercent: 12 },
     ],
   },
 ];
@@ -800,11 +1041,9 @@ export function getPickupLogisticsAdjustmentBdt(
   mode: PickupResponsibility
 ): number {
   if (mode === "hub-dropoff") {
-    // Farmer drops at Upazila Hub; lowers SHOSHYO collection cost by 35%
     return Math.round(baseLogisticsBdt * 0.65);
   }
   if (mode === "supplier-freight") {
-    // Input supplier absorbs 50% of regional freight
     return Math.round(baseLogisticsBdt * 0.5);
   }
   return baseLogisticsBdt;

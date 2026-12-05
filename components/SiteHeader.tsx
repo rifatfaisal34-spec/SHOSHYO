@@ -20,7 +20,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-[#FAF9F6]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-6 px-6 py-3.5">
+      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-6 py-3.5">
         {/* Zone 1: Brand Wordmark */}
         <Link
           href="/"
@@ -32,13 +32,19 @@ export function SiteHeader() {
         {/* Zone 2: Concise single-line navigation links */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-600"
+          className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium text-zinc-600"
         >
           <Link
-            href="/#marketplace"
+            href="/#harvests"
             className="hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
           >
             {t.nav.marketplace}
+          </Link>
+          <Link
+            href="/#inputs"
+            className="hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+          >
+            {t.nav.inputs}
           </Link>
           <Link
             href="/prices"
@@ -119,11 +125,18 @@ export function SiteHeader() {
           className="flex flex-wrap gap-x-6 gap-y-2 border-t border-zinc-200 bg-white px-6 py-3 text-sm font-medium text-zinc-700 md:hidden"
         >
           <Link
-            href="/#marketplace"
+            href="/#harvests"
             onClick={() => setIsMobileMenuOpen(false)}
             className="whitespace-nowrap"
           >
             {t.nav.marketplace}
+          </Link>
+          <Link
+            href="/#inputs"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="whitespace-nowrap"
+          >
+            {t.nav.inputs}
           </Link>
           <Link
             href="/prices"

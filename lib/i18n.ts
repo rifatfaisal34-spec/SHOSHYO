@@ -4,8 +4,19 @@ export const CATEGORY_LABELS: Record<string, { en: string; bn: string }> = {
   All: { en: "All", bn: "সব" },
   "Fresh Produce": { en: "Fresh Produce", bn: "তাজা সবজি ও ফল" },
   "Grains & Pulses": { en: "Grains & Pulses", bn: "চাল ও ডাল" },
-  "Seeds & Inputs": { en: "Seeds & Inputs", bn: "বীজ ও কৃষি সামগ্রী" },
-  "Soil & Nutrition": { en: "Soil & Nutrition", bn: "জৈব সার ও মাটি" },
+  "Seeds & Seedlings": { en: "Seeds & Seedlings", bn: "বীজ ও চারা" },
+  "Pesticides & Crop Protection": {
+    en: "Pesticides & Crop Protection",
+    bn: "বালাইনাশক ও ফসল সুরক্ষা",
+  },
+  "Fertilizers & Soil Nutrition": {
+    en: "Fertilizers & Soil Nutrition",
+    bn: "সার ও মাটির পুষ্টি",
+  },
+  "Farming Equipment": {
+    en: "Farming Equipment",
+    bn: "কৃষি যন্ত্রপাতি ও সেচ",
+  },
 };
 
 export const ROLE_LABELS: Record<string, { en: string; bn: string }> = {
@@ -87,6 +98,62 @@ export const LISTING_BN: Record<
     gradeLabel: "বিষমুক্ত সুরক্ষা",
     description:
       "কীটনাশক স্প্রে না করেই টমেটো, বেগুন, লাউ ও আমের মাছি পোকা দমনের সহজ ফেরোমন ফাঁদ।",
+  },
+  "lot-seeds-paddy-08": {
+    title: "ব্রি ধান-৫০ (বাংলামতি) প্রত্যয়িত ধানের বীজ",
+    unit: "১০ কেজি বস্তা",
+    gradeLabel: "বিএডিসি ট্যাগ · ৯৫% বিশুদ্ধতা",
+    description:
+      "গজানোর হার যাচাইকৃত সুগন্ধি ব্রি ধান-৫০ ধানের বীজ। বীজতলায় ভেজানোর সহজ নিয়মসহ ১০ কেজির বস্তায়।",
+  },
+  "lot-seeds-winter-09": {
+    title: "বগুড়ার শীতকালীন সবজি বীজ প্যাকেজ (বেগুন, শিম ও টমেটো)",
+    unit: "৫০০ গ্রাম বক্স",
+    gradeLabel: "বারি হাইব্রিড · রোগ-সহনশীল",
+    description:
+      "বগুড়ার দোআঁশ মাটির উপযোগী বেগুন, দেশি শিম ও টমেটোর উচ্চফলনশীল মৌসুমি বীজ সেট।",
+  },
+  "lot-pest-neem-10": {
+    title: "খাঁটি নিম তেল জৈব বালাইনাশক (অ্যাজাডাইরেকটিন)",
+    unit: "১ লিটার বোতল",
+    gradeLabel: "১৫০০ পিপিএম · কৃষি বিভাগ অনুমোদিত",
+    description:
+      "বেগুন, শিম ও মরিচের সাদামাছি, জাবপোকা ও মাকড় দমনে কার্যকর—বিষাক্ত অবশিষ্টাংশ ছাড়াই ফসল সুরক্ষা।",
+  },
+  "lot-pest-blight-11": {
+    title: "কপার ফাঙ্গিসাইড ও আলু-টমেটোর নাবি ধসা রোধক",
+    unit: "৫০০ গ্রাম প্যাকেট",
+    gradeLabel: "৫০% ডব্লিউপি · কুয়াশা সুরক্ষা",
+    description:
+      "শীতের কুয়াশায় নতুন আলু ও টমেটোর মড়ক বা নাবি ধসা এবং পাতার দাগ রোগ ঠেকাতে ছত্রাকনাশক পাউডার।",
+  },
+  "lot-fert-micro-12": {
+    title: "চিলেটেড বোরন ও জিংক অনুখাদ্য প্যাক (২ কেজি)",
+    unit: "২ কেজি প্যাক",
+    gradeLabel: "চিলেটেড জিংক + সলুবর বোরন",
+    description:
+      "ফুলকপির কাণ্ড ফাঁপা হওয়া, টমেটো ফাটা ও ধানের খয়রা রোগ দূর করতে জমির প্রয়োজনীয় অনুখাদ্য।",
+  },
+  "lot-fert-npk-13": {
+    title: "সুষম এনপিকে ও হিউমিক দানা সার (২৫ কেজি)",
+    unit: "২৫ কেজি বস্তা",
+    gradeLabel: "ধীরে কাজ করা ১৫-১৫-১৫ + হিউমিক",
+    description:
+      "মাটির উর্বরতা ধরে রেখে সবজি ও শস্যের শিকড় ও ফলন বাড়াতে সুষম দানা সার।",
+  },
+  "lot-equip-sprayer-14": {
+    title: "১৬ লিটার রিচার্জেবল ব্যাটারি চালিত স্প্রে মেশিন",
+    unit: "সম্পূর্ণ মেশিন",
+    gradeLabel: "১২ ভোল্ট · ৪টি পিতলের নজেল",
+    description:
+      "এক চার্জে ১২ ট্যাংক স্প্রে করার সুবিধাযুক্ত মজবুত পিঠে নেওয়া স্প্রেয়ার—সময় ও শ্রম বাঁচায়।",
+  },
+  "lot-equip-scale-15": {
+    title: "১০০ কেজি ডিজিটাল ঝুলন্ত পাল্লা ও ৪টি প্লাস্টিক ক্রেট",
+    unit: "পাল্লা + ৪ ক্রেট",
+    gradeLabel: "সঠিক ওজন · টেকসই ক্রেট",
+    description:
+      "পিকআপের সময় আড়তের ঢলতা বা ওজন কাটা বন্ধ করতে ক্ষেতেই সঠিক ওজন মাপার ডিজিটাল পাল্লা ও বায়ু চলাচলকারী ৪টি ক্রেট।",
   },
 };
 
@@ -291,10 +358,11 @@ export const UI_TEXT = {
   en: {
     brand: "SHOSHYO",
     nav: {
-      marketplace: "Marketplace",
+      marketplace: "Harvests",
+      inputs: "Inputs & Gear",
       prices: "Price Analysis",
       advisory: "Advisory",
-      sell: "Sell Produce",
+      sell: "List a Lot",
       pilot: "Pilot & Ops",
       basket: "Basket",
     },
@@ -303,8 +371,9 @@ export const UI_TEXT = {
       title: "Farm inputs and fresh harvests, settled in the open.",
       subtitle:
         "SHOSHYO connects farmers, input suppliers, retailers, and consumers across Bangladesh with tiered 3.5%–5% transparent commissions, digital scale verification, and instant bKash payment upon pickup.",
-      ctaPrimary: "Browse Marketplace",
-      ctaSecondary: "Pilot & Unit Economics",
+      ctaPrimary: "Shop Farmer Harvests",
+      ctaSecondary: "Farm Inputs & Gear",
+      ctaPilot: "Pilot & Unit Economics",
       stat1Label: "Bogura Sadar upazila pilot concentration",
       stat2Label: "Tiered commission (vs. 12% aratdar cuts)",
       stat3Value: "bKash Pickup",
@@ -313,15 +382,15 @@ export const UI_TEXT = {
       stat4Label: "Executed pilot transactions logged",
     },
     marketplace: {
-      title: "Direct Marketplace Lots",
+      title: "Direct Marketplace",
       subtitle:
-        "Inspect farm-gate payouts, tiered commission rates, and per-lot logistics in BDT before ordering.",
+        "Browse clearly separated sections for farmer-grown harvests and the seeds, crop protection, fertilizers, and equipment farmers need to grow.",
       pilotFilterActive: "Showing: Bogura Sadar Pilot",
       pilotFilterIdle: "Filter: Bogura Sadar Pilot",
-      dirAll: "All Exchange Lots",
-      dirProduce: "Fresh Produce & Grains (For Buyers)",
-      dirInputs: "Seeds, Fertilizers & Equipment (For Farmers)",
-      searchPlaceholder: "Search crops, seeds, or upazila",
+      dirAll: "All Sections",
+      dirProduce: "What Farmers Sell",
+      dirInputs: "What Farmers Buy",
+      searchPlaceholder: "Search crops, seeds, pesticides, gear, or upazila",
       allSellers: "All Sellers",
       farmers: "Farmers",
       suppliers: "Input Suppliers",
@@ -338,6 +407,34 @@ export const UI_TEXT = {
       breakdown: "Breakdown",
       belowRetail: "% below retail",
       available: "available",
+      allHarvests: "All Harvests",
+      harvestSectionTag: "Part 1 · Direct From Bangladeshi Farms",
+      harvestSectionTitle: "Farmer Harvests — Produce, Grains & Orchard Lots",
+      harvestSectionSub:
+        "Fresh seasonal vegetables, Dinajpur aromatic rice, and tree-ripened mangoes sold directly by farmers with digital scale verification.",
+      inputsBandTag: "Part 2 · Everything Farmers Need to Grow Crops",
+      inputsBandTitle: "Farm Inputs, Crop Protection & Agricultural Solutions",
+      inputsBandSub:
+        "Dedicated, verified supply sections for certified seeds, pesticides & bio-protection, fertilizers, and field equipment.",
+      advisoryBannerBtn: "Open Acreage Dosing & Offset Planner",
+      seedsTitle: "Seeds & Planting Material",
+      seedsSub:
+        "Germination-tested hybrid maize, BRRI foundation paddy, and winter vegetable nursery seed kits.",
+      pesticidesTitle: "Pesticides & Crop Protection",
+      pesticidesSub:
+        "Zero-residue pheromone traps, neem Azadirachtin bio-pesticides, and late-blight fungicides.",
+      fertilizersTitle: "Fertilizers & Soil Nutrition",
+      fertilizersSub:
+        "Lab-tested vermicompost, chelated boron + zinc micronutrients, and balanced humic NPK granules.",
+      equipmentTitle: "Farming Equipment & Irrigation",
+      equipmentSub:
+        "Gravity micro-drip irrigation kits, 16L battery knapsack sprayers, and 100 kg digital scales with harvest crates.",
+      jumpHarvests: "Harvests",
+      jumpSeeds: "Seeds",
+      jumpPesticides: "Pesticides",
+      jumpFertilizers: "Fertilizers",
+      jumpEquipment: "Equipment",
+      jumpSell: "Rates & Sell",
     },
     ratesAndSell: {
       ratesTitle: "Transparent Price Index",
@@ -491,10 +588,11 @@ export const UI_TEXT = {
   bn: {
     brand: "শস্য",
     nav: {
-      marketplace: "মার্কেটপ্লেস",
+      marketplace: "ফসল কিনুন",
+      inputs: "কৃষি সামগ্রী",
       prices: "দর বিশ্লেষণ",
-      advisory: "চাষ পরামর্শ ও কেন্দ্র",
-      sell: "ফসল বিক্রি",
+      advisory: "পরামর্শ ও কেন্দ্র",
+      sell: "পণ্য তুলুন",
       pilot: "পাইলট ও হিসাব",
       basket: "ব্যাগ",
     },
@@ -503,8 +601,9 @@ export const UI_TEXT = {
       title: "খামারের বীজ-সার থেকে টাটকা সবজি—সবই সরাসরি, ন্যায্য দামে।",
       subtitle:
         "শস্য দেশের কৃষক, কৃষি ডিলার, পাইকার ও ক্রেতাকে এক জায়গায় এনে দিচ্ছে। ডিজিটাল পাল্লায় সঠিক ওজন, পিকআপের সময় সাথে সাথে বিকাশে টাকা—আর আড়তের ঝামেলা ছাড়াই মাত্র ৩.৫%–৫% নির্ধারিত কমিশন।",
-      ctaPrimary: "বাজার দেখুন",
-      ctaSecondary: "পাইলট ও হিসাব",
+      ctaPrimary: "কৃষকের ফসল দেখুন",
+      ctaSecondary: "বীজ, সার ও যন্ত্রপাতি",
+      ctaPilot: "পাইলট ও হিসাব",
       stat1Label: "বগুড়া সদর উপজেলা পাইলট লক্ষ্য",
       stat2Label: "নির্ধারিত কমিশন (আড়তের ১২% কাটার বদলে)",
       stat3Value: "পিকআপে বিকাশ",
@@ -513,15 +612,15 @@ export const UI_TEXT = {
       stat4Label: "যাচাইকৃত পাইলট লেনদেন",
     },
     marketplace: {
-      title: "সরাসরি ফসল ও কৃষি সামগ্রীর তালিকা",
+      title: "সরাসরি ফসল ও কৃষি সামগ্রীর বাজার",
       subtitle:
-        "অর্ডার করার আগেই প্রতিটি লটের খামার দর, কমিশন ও পরিবহন খরচ টাকায় (৳) দেখে নিন।",
+        "কৃষকের উৎপাদিত ফসল এবং চাষাবাদের জন্য প্রয়োজনীয় বীজ, বালাইনাশক, সার ও যন্ত্রপাতি আলাদা আলাদা বিভাগে দেখুন।",
       pilotFilterActive: "চলমান: বগুড়া সদর পাইলট",
       pilotFilterIdle: "বগুড়া সদর পাইলট দেখুন",
-      dirAll: "সবগুলো লট",
-      dirProduce: "তাজা সবজি, চাল ও আম (ক্রেতাদের জন্য)",
-      dirInputs: "বীজ, সার ও সেচ যন্ত্র (কৃষকদের জন্য)",
-      searchPlaceholder: "সবজি, বীজ বা উপজেলার নাম লিখুন",
+      dirAll: "সব বিভাগ",
+      dirProduce: "কৃষক যা বিক্রি করেন (ফসল)",
+      dirInputs: "চাষের জন্য যা প্রয়োজন (উপকরণ)",
+      searchPlaceholder: "সবজি, বীজ, বালাইনাশক, যন্ত্র বা উপজেলা খুঁজুন",
       allSellers: "সব বিক্রেতা",
       farmers: "কৃষক",
       suppliers: "ডিলার ও সরবরাহকারী",
@@ -538,6 +637,34 @@ export const UI_TEXT = {
       breakdown: "দামের হিসাব",
       belowRetail: "% বাজারের চেয়ে কম",
       available: "মজুদ আছে",
+      allHarvests: "সব ফসল",
+      harvestSectionTag: "অংশ ১ · সরাসরি খামার থেকে",
+      harvestSectionTitle: "কৃষকের বিক্রয়যোগ্য ফসল — সবজি, চাল ও আম",
+      harvestSectionSub:
+        "বগুড়া, যশোর, দিনাজপুর ও চাঁপাইনবাবগঞ্জের খামার থেকে ডিজিটাল পাল্লায় মেপে সরাসরি আসা টাটকা ফসল।",
+      inputsBandTag: "অংশ ২ · ফসল উৎপাদনের পূর্ণাঙ্গ সমাধান",
+      inputsBandTitle: "কৃষকের প্রয়োজনীয় উপকরণ — বীজ, বালাইনাশক, সার ও যন্ত্রপাতি",
+      inputsBandSub:
+        "ভালো ফলনের জন্য মানসম্মত বীজ, রোগ-পোকা দমন, মাটির পুষ্টি ও আধুনিক কৃষি যন্ত্রপাতি আলাদা বিভাগে সাজানো হয়েছে।",
+      advisoryBannerBtn: "জমি অনুযায়ী বীজ-সারের হিসাব ও ফসল-ঋণ দেখুন",
+      seedsTitle: "বীজ ও চারা",
+      seedsSub:
+        "গজানোর হার পরীক্ষিত হাইব্রিড ভুট্টা, ব্রি ধান-৫০ ও মৌসুমি সবজির প্রত্যয়িত বীজ।",
+      pesticidesTitle: "বালাইনাশক ও ফসল সুরক্ষা",
+      pesticidesSub:
+        "বিষমুক্ত ফেরোমন ফাঁদ, খাঁটি নিম জৈব কীটনাশক ও আলু-টমেটোর ধসা রোধক ছত্রাকনাশক।",
+      fertilizersTitle: "সার ও মাটির পুষ্টি",
+      fertilizersSub:
+        "ল্যাব পরীক্ষিত কেঁচো সার, বোরন-জিংক অনুখাদ্য ও সুষম এনপিকে দানা সার।",
+      equipmentTitle: "কৃষি যন্ত্রপাতি ও সেচ সরঞ্জাম",
+      equipmentSub:
+        "কম খরচে ড্রিপ সেচ সেট, ১৬ লিটার ব্যাটারি স্প্রে মেশিন এবং ডিজিটাল পাল্লা ও ক্রেট।",
+      jumpHarvests: "কৃষকের ফসল",
+      jumpSeeds: "বীজ",
+      jumpPesticides: "বালাইনাশক",
+      jumpFertilizers: "সার",
+      jumpEquipment: "যন্ত্রপাতি",
+      jumpSell: "বাজার দর ও লট তুলুন",
     },
     ratesAndSell: {
       ratesTitle: "আজকের বাজার দর",

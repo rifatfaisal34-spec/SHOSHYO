@@ -2,16 +2,131 @@
 
 import { useState } from "react";
 import Image, { type StaticImageData } from "next/image";
-import { Droplets, Sprout } from "lucide-react";
+import {
+  Droplets,
+  Sprout,
+  ShieldCheck,
+  FlaskConical,
+  Wrench,
+  Layers,
+} from "lucide-react";
+import type { VisualKind } from "@/lib/marketplace-data";
+import { useMarketplace } from "./MarketplaceProvider";
 
 interface SafeMediaProps {
   src?: StaticImageData;
   alt: string;
-  visualKind?: "irrigation" | "bioprotect";
+  visualKind?: VisualKind;
   title?: string;
   subtitle?: string;
   priority?: boolean;
   className?: string;
+}
+
+const VISUAL_SPECS: Record<
+  VisualKind,
+  {
+    en: { code: string; footLeft: string; footRight: string };
+    bn: { code: string; footLeft: string; footRight: string };
+    tintClass: string;
+  }
+> = {
+  seeds: {
+    en: {
+      code: "CERTIFIED SEED",
+      footLeft: "94%–95% Germination",
+      footRight: "Moisture Sealed",
+    },
+    bn: {
+      code: "প্রত্যয়িত বীজ",
+      footLeft: "৯৪%–৯৫% গজানো মান",
+      footRight: "সিল করা প্যাকেট",
+    },
+    tintClass: "bg-[#EAEBE3]",
+  },
+  bioprotect: {
+    en: {
+      code: "ZERO-RESIDUE",
+      footLeft: "10 Traps · 1 Acre Plot",
+      footRight: "60-Day Lure",
+    },
+    bn: {
+      code: "বিষমুক্ত সুরক্ষা",
+      footLeft: "১০টি ফাঁদ · ১ একর",
+      footRight: "৬০ দিনের লিউর",
+    },
+    tintClass: "bg-[#E9ECE6]",
+  },
+  pesticide: {
+    en: {
+      code: "CROP SHIELD",
+      footLeft: "Foliar Spray Ready",
+      footRight: "DAE Registered",
+    },
+    bn: {
+      code: "ফসল সুরক্ষা",
+      footLeft: "স্প্রে করার উপযোগী",
+      footRight: "অনুমোদিত মান",
+    },
+    tintClass: "bg-[#EAECE8]",
+  },
+  fertilizer: {
+    en: {
+      code: "SOIL NUTRITION",
+      footLeft: "Balanced Nutrient",
+      footRight: "Lab Tested",
+    },
+    bn: {
+      code: "মাটির পুষ্টি",
+      footLeft: "সুষম জৈব ও খনিজ",
+      footRight: "ল্যাব পরীক্ষিত",
+    },
+    tintClass: "bg-[#ECEAE2]",
+  },
+  irrigation: {
+    en: {
+      code: "16MM · UV",
+      footLeft: "0.25 Acre Coverage",
+      footRight: "400m Lateral",
+    },
+    bn: {
+      code: "১৬ মিমি · ড্রিপ সেচ",
+      footLeft: "২৫ শতাংশ জমি",
+      footRight: "৪০০ মি. পাইপ",
+    },
+    tintClass: "bg-[#E7ECEB]",
+  },
+  equipment: {
+    en: {
+      code: "FIELD HARDWARE",
+      footLeft: "Farm-Gate Ready",
+      footRight: "1-Year Warranty",
+    },
+    bn: {
+      code: "কৃষি যন্ত্রপাতি",
+      footLeft: "মাঠ পর্যায়ে টেকসই",
+      footRight: "১ বছরের ওয়ারেন্টি",
+    },
+    tintClass: "bg-[#ECEAE3]",
+  },
+};
+
+function renderVisualIcon(kind?: VisualKind) {
+  switch (kind) {
+    case "irrigation":
+      return <Droplets className="h-5 w-5" strokeWidth={1.75} />;
+    case "bioprotect":
+      return <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />;
+    case "pesticide":
+      return <FlaskConical className="h-5 w-5" strokeWidth={1.75} />;
+    case "fertilizer":
+      return <Layers className="h-5 w-5" strokeWidth={1.75} />;
+    case "equipment":
+      return <Wrench className="h-5 w-5" strokeWidth={1.75} />;
+    case "seeds":
+    default:
+      return <Sprout className="h-5 w-5" strokeWidth={1.75} />;
+  }
 }
 
 export function SafeMedia({
@@ -24,33 +139,27 @@ export function SafeMedia({
   className = "",
 }: SafeMediaProps) {
   const [hasError, setHasError] = useState(false);
+  const { lang } = useMarketplace();
 
-  if (
-    visualKind === "irrigation" ||
-    visualKind === "bioprotect" ||
-    !src ||
-    hasError
-  ) {
-    const isIrrigation = visualKind === "irrigation";
-    const isBioProtect = visualKind === "bioprotect";
+  if (visualKind || !src || hasError) {
+    const activeKind: VisualKind = visualKind || "equipment";
+    const spec = VISUAL_SPECS[activeKind];
+    const copy = lang === "bn" ? spec.bn : spec.en;
+
     return (
       <div
-        className={`relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#ECEAE3] p-6 text-zinc-900 ${className}`}
+        className={`relative flex h-full w-full flex-col justify-between overflow-hidden p-6 text-zinc-900 ${spec.tintClass} ${className}`}
       >
         <div className="flex items-center justify-between text-xs font-medium tracking-wide text-zinc-600">
-          <span className="uppercase">{subtitle || "Field Hardware"}</span>
+          <span className="uppercase">{subtitle || "Agri Solution"}</span>
           <span className="font-mono tabular-nums text-zinc-500">
-            {isBioProtect ? "ZERO-RESIDUE" : "16MM · UV"}
+            {copy.code}
           </span>
         </div>
 
         <div className="my-auto flex flex-col items-start gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-300/80 bg-[#FAF9F6] text-[#1B4332]">
-            {isIrrigation ? (
-              <Droplets className="h-5 w-5" strokeWidth={1.75} />
-            ) : (
-              <Sprout className="h-5 w-5" strokeWidth={1.75} />
-            )}
+            {renderVisualIcon(visualKind)}
           </div>
           <p className="font-[family-name:var(--font-display)] text-lg font-medium leading-snug text-zinc-900">
             {title || alt}
@@ -58,12 +167,8 @@ export function SafeMedia({
         </div>
 
         <div className="flex items-center justify-between border-t border-zinc-300/70 pt-3 text-xs text-zinc-600">
-          <span>
-            {isBioProtect ? "10 Traps · 1 Acre Plot" : "0.25 Acre Coverage"}
-          </span>
-          <span className="font-mono tabular-nums">
-            {isBioProtect ? "60-Day Lure" : "400m Lateral"}
-          </span>
+          <span>{copy.footLeft}</span>
+          <span className="font-mono tabular-nums">{copy.footRight}</span>
         </div>
       </div>
     );
