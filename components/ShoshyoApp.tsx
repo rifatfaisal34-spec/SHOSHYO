@@ -6,8 +6,6 @@ import Link from "next/link";
 import {
   Search,
   ArrowRight,
-  Plus,
-  Check,
   Sprout,
   ShieldCheck,
   Layers,
@@ -16,23 +14,10 @@ import {
 } from "lucide-react";
 import heroHarvestImg from "@/src/assets/images/bd_hero_vegetable_haat_1796478148977.jpg";
 import {
-  BUYER_DEMAND_REQUESTS,
   HARVEST_CATEGORIES,
-  INPUT_CATEGORIES,
-  MARKET_RATES,
-  type BuyerDemandRequest,
-  type Category,
   type MarketplaceListing,
-  type SellerRole,
-  formatBdt,
 } from "@/lib/marketplace-data";
-import {
-  BUYER_DEMAND_BN,
-  CATEGORY_LABELS,
-  LISTING_BN,
-  MARKET_RATES_BN,
-  UI_TEXT,
-} from "@/lib/i18n";
+import { CATEGORY_LABELS, LISTING_BN, UI_TEXT } from "@/lib/i18n";
 import { useMarketplace } from "./MarketplaceProvider";
 import { SiteHeader } from "./SiteHeader";
 import { ProductCard } from "./ProductCard";
@@ -69,7 +54,6 @@ export function ShoshyoApp() {
   const {
     lang,
     listings,
-    addListing,
     addToBasket,
     setIsBasketOpen,
     toastMessage,
@@ -79,42 +63,46 @@ export function ShoshyoApp() {
 
   const t = UI_TEXT[lang];
 
-  const [tradeDirection, setTradeDirection] = useState<
-    "all" | "produce" | "inputs"
-  >("all");
   const [harvestSubFilter, setHarvestSubFilter] =
     useState<HarvestSubFilter>("All");
-  const [ratesTab, setRatesTab] = useState<"rates" | "demand">("rates");
   const [pilotOnly, setPilotOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("featured");
   const [activeListing, setActiveListing] =
     useState<MarketplaceListing | null>(null);
 
-  // Publish new lot form state
-  const [newTitle, setNewTitle] = useState("");
-  const [newCategory, setNewCategory] = useState<Category>("Fresh Produce");
-  const [newSellerName, setNewSellerName] = useState("");
-  const [newSellerRole, setNewSellerRole] = useState<SellerRole>("Farmer");
-  const [newUpazila, setNewUpazila] = useState("Bogura Sadar");
-  const [newUnit, setNewUnit] = useState("kg");
-  const [newFarmGatePrice, setNewFarmGatePrice] = useState("");
-  const [newStockQty, setNewStockQty] = useState("");
-  const [publishNotice, setPublishNotice] = useState<string | null>(null);
-
   const boguraListingsCount = useMemo(
     () => listings.filter((l) => l.upazila === "Bogura Sadar").length,
     [listings]
   );
 
-  // Apply global search + pilot filter + sort once, then partition into dedicated sections
-  const scopedListings = useMemo(() => {
+  const departmentCounts = useMemo(() => {
+    return {
+      harvests: listings.filter((l) => HARVEST_CATEGORIES.includes(l.category))
+        .length,
+      seeds: listings.filter((l) => l.category === "Seeds & Seedlings").length,
+      pesticides: listings.filter(
+        (l) => l.category === "Pesticides & Crop Protection"
+      ).length,
+      fertilizers: listings.filter(
+        (l) => l.category === "Fertilizers & Soil Nutrition"
+      ).length,
+      equipment: listings.filter((l) => l.category === "Farming Equipment")
+        .length,
+    };
+  }, [listings]);
+
+  const harvestLots = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const filtered = listings.filter((item) => {
+      if (!HARVEST_CATEGORIES.includes(item.category)) return false;
+      if (harvestSubFilter !== "All" && item.category !== harvestSubFilter) {
+        return false;
+      }
       if (pilotOnly && item.upazila !== "Bogura Sadar") return false;
       if (!q) return true;
       const bnItem = LISTING_BN[item.id];
-      const catLabelBn = CATEGORY_LABELS[item.category]?.bn || "";
+      const catBn = CATEGORY_LABELS[item.category]?.bn || "";
       return (
         item.title.toLowerCase().includes(q) ||
         item.sellerName.toLowerCase().includes(q) ||
@@ -122,196 +110,11 @@ export function ShoshyoApp() {
         item.upazila.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q) ||
         (bnItem && bnItem.title.toLowerCase().includes(q)) ||
-        catLabelBn.toLowerCase().includes(q)
+        catBn.toLowerCase().includes(q)
       );
     });
     return sortListings(filtered, sortBy);
-  }, [listings, pilotOnly, searchQuery, sortBy]);
-
-  const harvestLots = useMemo(() => {
-    const base = scopedListings.filter((l) =>
-      HARVEST_CATEGORIES.includes(l.category)
-    );
-    if (harvestSubFilter === "All") return base;
-    return base.filter((l) => l.category === harvestSubFilter);
-  }, [scopedListings, harvestSubFilter]);
-
-  const seedLots = useMemo(
-    () => scopedListings.filter((l) => l.category === "Seeds & Seedlings"),
-    [scopedListings]
-  );
-  const pesticideLots = useMemo(
-    () =>
-      scopedListings.filter(
-        (l) => l.category === "Pesticides & Crop Protection"
-      ),
-    [scopedListings]
-  );
-  const fertilizerLots = useMemo(
-    () =>
-      scopedListings.filter(
-        (l) => l.category === "Fertilizers & Soil Nutrition"
-      ),
-    [scopedListings]
-  );
-  const equipmentLots = useMemo(
-    () => scopedListings.filter((l) => l.category === "Farming Equipment"),
-    [scopedListings]
-  );
-
-  const showHarvestsSection = tradeDirection !== "inputs";
-  const showInputsSection = tradeDirection !== "produce";
-
-  const visibleCount =
-    (showHarvestsSection ? harvestLots.length : 0) +
-    (showInputsSection
-      ? seedLots.length +
-        pesticideLots.length +
-        fertilizerLots.length +
-        equipmentLots.length
-      : 0);
-
-  const handleCategoryChange = (cat: Category) => {
-    setNewCategory(cat);
-    if (INPUT_CATEGORIES.includes(cat)) {
-      setNewSellerRole("Input Supplier");
-    } else {
-      setNewSellerRole("Farmer");
-    }
-  };
-
-  const handlePrefillFromDemand = (req: BuyerDemandRequest) => {
-    setNewTitle(req.cropRequested);
-    setNewCategory(req.category);
-    setNewSellerRole("Farmer");
-    setNewUpazila(req.deliveryUpazila);
-    setNewUnit(req.unit);
-    setNewFarmGatePrice(String(req.targetFarmGateBdt));
-    setPublishNotice(
-      lang === "bn"
-        ? `${req.buyerName} (${req.quantityNeeded})-এর জন্য তথ্য পূরণ করা হয়েছে। প্রকাশ করতে খামারের নাম ও মজুদ লিখুন।`
-        : `Pre-filled offer for ${req.buyerName} (${req.quantityNeeded}). Enter your farm name and stock to publish.`
-    );
-    const sellEl = document.getElementById("sell");
-    sellEl?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handlePublishListing = (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsedPrice = Number(newFarmGatePrice);
-    const parsedStock = Number(newStockQty);
-    if (
-      !newTitle.trim() ||
-      !newSellerName.trim() ||
-      !newUpazila.trim() ||
-      !Number.isFinite(parsedPrice) ||
-      parsedPrice <= 0 ||
-      !Number.isFinite(parsedStock) ||
-      parsedStock <= 0
-    ) {
-      setPublishNotice(
-        lang === "bn"
-          ? "শিরোনাম, বিক্রেতা, উপজেলা, খামার-দর এবং মজুদ পরিমাণ লিখুন।"
-          : "Please fill in title, seller, upazila, farm-gate price, and stock."
-      );
-      return;
-    }
-
-    const logisticsFee = Math.max(4, Math.round(parsedPrice * 0.06));
-    const retailBenchmark = Math.round(parsedPrice * 1.38);
-    const upazilaTrimmed = newUpazila.trim();
-    const regionLabel = upazilaTrimmed.toLowerCase().includes("bogura")
-      ? "Bogura, Rajshahi"
-      : `${upazilaTrimmed} Corridor`;
-
-    const visualMap: Partial<Record<Category, MarketplaceListing["visualKind"]>> =
-      {
-        "Seeds & Seedlings": "seeds",
-        "Pesticides & Crop Protection": "pesticide",
-        "Fertilizers & Soil Nutrition": "fertilizer",
-        "Farming Equipment": "equipment",
-      };
-
-    const created: MarketplaceListing = {
-      id: `lot-custom-${Date.now()}`,
-      title: newTitle.trim(),
-      category: newCategory,
-      sellerName: newSellerName.trim(),
-      sellerRole: newSellerRole,
-      originRegion: regionLabel,
-      upazila: upazilaTrimmed,
-      unit: newUnit.trim() || "kg",
-      unitWeightKg: 1,
-      farmGatePriceBdt: Math.round(parsedPrice),
-      platformLogisticsBdt: logisticsFee,
-      retailBenchmarkBdt: retailBenchmark,
-      stockQty: Math.round(parsedStock),
-      gradeLabel: "Grade A · Scale Checked",
-      harvestOrBatchNote: "Newly listed direct lot",
-      description: `Direct ${newCategory.toLowerCase()} lot published by ${newSellerName.trim()} from ${upazilaTrimmed}, ${regionLabel} with bKash-on-pickup settlement and transparent tiered commission.`,
-      visualKind: visualMap[newCategory],
-      bulkTiers: [
-        { minQty: 1, label: "Standard Lot", discountPercent: 0 },
-        { minQty: 10, label: "Retailer Lot (10+)", discountPercent: 6 },
-        { minQty: 50, label: "Wholesale Lot (50+)", discountPercent: 11 },
-      ],
-    };
-
-    addListing(created);
-    setTradeDirection("all");
-    setHarvestSubFilter("All");
-    setPilotOnly(false);
-    setSearchQuery("");
-    setNewTitle("");
-    setNewSellerName("");
-    setNewFarmGatePrice("");
-    setNewStockQty("");
-    setPublishNotice(
-      lang === "bn"
-        ? `"${created.title}" (${created.upazila}) লাইভ মার্কেটপ্লেসে প্রকাশিত হয়েছে।`
-        : `Published "${created.title}" in ${created.upazila} to the live marketplace.`
-    );
-  };
-
-  const resetAllFilters = () => {
-    setTradeDirection("all");
-    setHarvestSubFilter("All");
-    setPilotOnly(false);
-    setSearchQuery("");
-  };
-
-  const inputSubsections = [
-    {
-      id: "seeds",
-      title: t.marketplace.seedsTitle,
-      subtitle: t.marketplace.seedsSub,
-      items: seedLots,
-      icon: <Sprout className="h-5 w-5 text-[#1B4332]" strokeWidth={1.75} />,
-    },
-    {
-      id: "pesticides",
-      title: t.marketplace.pesticidesTitle,
-      subtitle: t.marketplace.pesticidesSub,
-      items: pesticideLots,
-      icon: (
-        <ShieldCheck className="h-5 w-5 text-[#1B4332]" strokeWidth={1.75} />
-      ),
-    },
-    {
-      id: "fertilizers",
-      title: t.marketplace.fertilizersTitle,
-      subtitle: t.marketplace.fertilizersSub,
-      items: fertilizerLots,
-      icon: <Layers className="h-5 w-5 text-[#1B4332]" strokeWidth={1.75} />,
-    },
-    {
-      id: "equipment",
-      title: t.marketplace.equipmentTitle,
-      subtitle: t.marketplace.equipmentSub,
-      items: equipmentLots,
-      icon: <Wrench className="h-5 w-5 text-[#1B4332]" strokeWidth={1.75} />,
-    },
-  ];
+  }, [listings, harvestSubFilter, pilotOnly, searchQuery, sortBy]);
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-zinc-900">
@@ -341,17 +144,17 @@ export function ShoshyoApp() {
                     <span>{t.hero.ctaPrimary}</span>
                     <ArrowRight className="h-4 w-4" />
                   </a>
-                  <a
-                    href="#inputs"
+                  <Link
+                    href="/inputs"
                     className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 py-3 text-sm font-medium text-zinc-800 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap shrink-0"
                   >
                     <span>{t.hero.ctaSecondary}</span>
-                  </a>
+                  </Link>
                   <Link
-                    href="/pilot"
+                    href="/sell"
                     className="inline-flex min-h-11 items-center px-3 py-3 text-sm font-medium text-zinc-600 underline-offset-4 hover:text-zinc-950 hover:underline whitespace-nowrap shrink-0"
                   >
-                    {t.hero.ctaPilot}
+                    {t.nav.sell}
                   </Link>
                 </div>
               </div>
@@ -407,181 +210,232 @@ export function ShoshyoApp() {
           </div>
         </section>
 
-        {/* Section 2: Quick Section Navigation & Global Filter Bar */}
+        {/* Section 2: Dedicated Departments Gateway (Routes to Separate Tabs/Pages) */}
         <section
-          id="marketplace"
-          aria-label="Marketplace Directory and Filters"
+          aria-label="Agricultural Departments"
           className="border-b border-zinc-200/80 bg-[#F3F1EB]"
         >
-          <div className="mx-auto max-w-[1200px] px-6 py-7">
-            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl">
-                  {t.marketplace.title}
-                </h2>
-                <p className="mt-1 max-w-2xl text-sm text-zinc-600">
-                  {t.marketplace.subtitle}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setTradeDirection("all")}
-                  className={`rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    tradeDirection === "all"
-                      ? "border-[#1B4332] bg-[#1B4332] text-white"
-                      : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400"
-                  }`}
-                >
-                  {t.marketplace.dirAll}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTradeDirection("produce")}
-                  className={`rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    tradeDirection === "produce"
-                      ? "border-[#1B4332] bg-[#1B4332] text-white"
-                      : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400"
-                  }`}
-                >
-                  {t.marketplace.dirProduce}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTradeDirection("inputs")}
-                  className={`rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    tradeDirection === "inputs"
-                      ? "border-[#1B4332] bg-[#1B4332] text-white"
-                      : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400"
-                  }`}
-                >
-                  {t.marketplace.dirInputs}
-                </button>
-              </div>
+          <div className="mx-auto max-w-[1200px] px-6 py-8">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+              <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+                {lang === "bn"
+                  ? "আলাদা আলাদা বিভাগ ও ট্যাব"
+                  : "Browse Dedicated Tabs & Solutions"}
+              </p>
+              <Link
+                href="/inputs"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B4332] hover:underline"
+              >
+                <span>
+                  {lang === "bn"
+                    ? "সব কৃষি উপকরণ ট্যাব দেখুন"
+                    : "Open Farm Inputs Hub"}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
-            {/* Quick Section Jump Strip + Search & Pilot Scope Controls */}
-            <div className="mt-5 flex flex-col gap-4 border-t border-zinc-200/90 pt-5 lg:flex-row lg:items-center lg:justify-between">
-              <nav
-                aria-label="Catalog sections"
-                className="flex flex-wrap items-center gap-2"
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              <a
+                href="#harvests"
+                className="flex flex-col justify-between rounded-xl border border-[#1B4332]/40 bg-white p-4 transition-colors hover:border-[#1B4332]"
               >
-                <a
-                  href="#harvests"
-                  onClick={() => {
-                    if (tradeDirection === "inputs") setTradeDirection("all");
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap"
-                >
-                  <span>{t.marketplace.jumpHarvests}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-zinc-500">
-                    ({harvestLots.length})
+                <div className="flex items-center justify-between text-[#1B4332]">
+                  <Wheat className="h-4 w-4" strokeWidth={1.75} />
+                  <span className="font-mono text-xs tabular-nums text-zinc-500">
+                    {departmentCounts.harvests}
                   </span>
-                </a>
-                <a
-                  href="#seeds"
-                  onClick={() => {
-                    if (tradeDirection === "produce") setTradeDirection("all");
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap"
-                >
-                  <span>{t.marketplace.jumpSeeds}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-zinc-500">
-                    ({seedLots.length})
-                  </span>
-                </a>
-                <a
-                  href="#pesticides"
-                  onClick={() => {
-                    if (tradeDirection === "produce") setTradeDirection("all");
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap"
-                >
-                  <span>{t.marketplace.jumpPesticides}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-zinc-500">
-                    ({pesticideLots.length})
-                  </span>
-                </a>
-                <a
-                  href="#fertilizers"
-                  onClick={() => {
-                    if (tradeDirection === "produce") setTradeDirection("all");
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap"
-                >
-                  <span>{t.marketplace.jumpFertilizers}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-zinc-500">
-                    ({fertilizerLots.length})
-                  </span>
-                </a>
-                <a
-                  href="#equipment"
-                  onClick={() => {
-                    if (tradeDirection === "produce") setTradeDirection("all");
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap"
-                >
-                  <span>{t.marketplace.jumpEquipment}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-zinc-500">
-                    ({equipmentLots.length})
-                  </span>
-                </a>
-                <a
-                  href="#sell"
-                  className="inline-flex items-center rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-[#1B4332] transition-colors hover:border-[#1B4332] whitespace-nowrap"
-                >
-                  {t.marketplace.jumpSell}
-                </a>
-              </nav>
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                <div className="relative min-w-[220px] flex-1 sm:flex-initial">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={t.marketplace.searchPlaceholder}
-                    aria-label="Search marketplace"
-                    className="h-10 w-full rounded-lg border border-zinc-300 bg-white pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:outline-none"
-                  />
                 </div>
+                <div className="mt-3">
+                  <div className="text-sm font-semibold text-zinc-900">
+                    {t.marketplace.jumpHarvests}
+                  </div>
+                  <div className="text-xs text-zinc-500">
+                    {lang === "bn" ? "কৃষকের ফসল" : "What farmers sell"}
+                  </div>
+                </div>
+              </a>
 
-                <button
-                  type="button"
-                  onClick={() => setPilotOnly((v) => !v)}
-                  className={`h-10 rounded-lg border px-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    pilotOnly
-                      ? "border-[#1B4332] bg-[#1B4332] text-white"
-                      : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400"
-                  }`}
-                >
-                  {pilotOnly
-                    ? t.marketplace.pilotFilterActive
-                    : t.marketplace.pilotFilterIdle}
-                </button>
+              <Link
+                href="/inputs?tab=seeds"
+                className="flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-[#1B4332]"
+              >
+                <div className="flex items-center justify-between text-[#1B4332]">
+                  <Sprout className="h-4 w-4" strokeWidth={1.75} />
+                  <span className="font-mono text-xs tabular-nums text-zinc-500">
+                    {departmentCounts.seeds}
+                  </span>
+                </div>
+                <div className="mt-3">
+                  <div className="text-sm font-semibold text-zinc-900">
+                    {t.marketplace.jumpSeeds}
+                  </div>
+                  <div className="text-xs text-zinc-500">
+                    {lang === "bn" ? "আলাদা ট্যাব →" : "Dedicated tab →"}
+                  </div>
+                </div>
+              </Link>
 
-                <select
-                  aria-label="Sort listings"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 focus:border-[#1B4332] focus:outline-none"
-                >
-                  <option value="featured">{t.marketplace.sortFeatured}</option>
-                  <option value="price-asc">{t.marketplace.sortLow}</option>
-                  <option value="price-desc">{t.marketplace.sortHigh}</option>
-                  <option value="stock-desc">{t.marketplace.sortStock}</option>
-                </select>
-              </div>
+              <Link
+                href="/inputs?tab=pesticides"
+                className="flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-[#1B4332]"
+              >
+                <div className="flex items-center justify-between text-[#1B4332]">
+                  <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
+                  <span className="font-mono text-xs tabular-nums text-zinc-500">
+                    {departmentCounts.pesticides}
+                  </span>
+                </div>
+                <div className="mt-3">
+                  <div className="text-sm font-semibold text-zinc-900">
+                    {t.marketplace.jumpPesticides}
+                  </div>
+                  <div className="text-xs text-zinc-500">
+                    {lang === "bn" ? "আলাদা ট্যাব →" : "Dedicated tab →"}
+                  </div>
+                </div>
+              </Link>
+
+              <Link
+                href="/inputs?tab=fertilizers"
+                className="flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-[#1B4332]"
+              >
+                <div className="flex items-center justify-between text-[#1B4332]">
+                  <Layers className="h-4 w-4" strokeWidth={1.75} />
+                  <span className="font-mono text-xs tabular-nums text-zinc-500">
+                    {departmentCounts.fertilizers}
+                  </span>
+                </div>
+                <div className="mt-3">
+                  <div className="text-sm font-semibold text-zinc-900">
+                    {t.marketplace.jumpFertilizers}
+                  </div>
+                  <div className="text-xs text-zinc-500">
+                    {lang === "bn" ? "আলাদা ট্যাব →" : "Dedicated tab →"}
+                  </div>
+                </div>
+              </Link>
+
+              <Link
+                href="/inputs?tab=equipment"
+                className="col-span-2 flex flex-col justify-between rounded-xl border border-zinc-200 bg-white p-4 transition-colors hover:border-[#1B4332] sm:col-span-1"
+              >
+                <div className="flex items-center justify-between text-[#1B4332]">
+                  <Wrench className="h-4 w-4" strokeWidth={1.75} />
+                  <span className="font-mono text-xs tabular-nums text-zinc-500">
+                    {departmentCounts.equipment}
+                  </span>
+                </div>
+                <div className="mt-3">
+                  <div className="text-sm font-semibold text-zinc-900">
+                    {t.marketplace.jumpEquipment}
+                  </div>
+                  <div className="text-xs text-zinc-500">
+                    {lang === "bn" ? "আলাদা ট্যাব →" : "Dedicated tab →"}
+                  </div>
+                </div>
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* Global Empty Filter Fallback */}
-        {visibleCount === 0 && (
-          <section className="mx-auto max-w-[1200px] px-6 py-12">
-            <div className="rounded-xl border border-zinc-200 bg-white px-6 py-14 text-center">
+        {/* Section 3: Farmer Harvests Catalog Only (What Farmers Sell) */}
+        <section
+          id="harvests"
+          className="mx-auto max-w-[1200px] px-6 py-14 lg:py-16"
+        >
+          <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-6 md:flex-row md:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#1B4332]">
+                {t.marketplace.harvestSectionTag}
+              </p>
+              <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
+                {t.marketplace.harvestSectionTitle}
+              </h2>
+              <p className="mt-1.5 max-w-2xl text-sm text-zinc-600">
+                {t.marketplace.harvestSectionSub}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPilotOnly((v) => !v)}
+              className={`self-start rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 md:self-auto ${
+                pilotOnly
+                  ? "border-[#1B4332] bg-[#1B4332] text-white"
+                  : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-400"
+              }`}
+            >
+              {pilotOnly
+                ? t.marketplace.pilotFilterActive
+                : t.marketplace.pilotFilterIdle}
+            </button>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div
+              role="tablist"
+              aria-label="Filter farmer harvests"
+              className="flex flex-wrap items-center gap-1.5 rounded-lg bg-[#F0EEE8] p-1"
+            >
+              {(
+                ["All", "Fresh Produce", "Grains & Pulses"] as HarvestSubFilter[]
+              ).map((sub) => {
+                const active = harvestSubFilter === sub;
+                return (
+                  <button
+                    key={sub}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setHarvestSubFilter(sub)}
+                    className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      active
+                        ? "bg-white text-zinc-900 shadow-xs"
+                        : "text-zinc-600 hover:text-zinc-900"
+                    }`}
+                  >
+                    {sub === "All"
+                      ? t.marketplace.allHarvests
+                      : CATEGORY_LABELS[sub]?.[lang] || sub}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative min-w-[220px] flex-1 sm:flex-initial">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={
+                    lang === "bn"
+                      ? "সবজি, চাল, ফল বা উপজেলা খুঁজুন"
+                      : "Search vegetables, rice, or upazila"
+                  }
+                  aria-label="Search harvests"
+                  className="h-10 w-full rounded-lg border border-zinc-300 bg-white pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:outline-none"
+                />
+              </div>
+
+              <select
+                aria-label="Sort farmer harvests"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                className="h-10 rounded-lg border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-700 focus:border-[#1B4332] focus:outline-none"
+              >
+                <option value="featured">{t.marketplace.sortFeatured}</option>
+                <option value="price-asc">{t.marketplace.sortLow}</option>
+                <option value="price-desc">{t.marketplace.sortHigh}</option>
+                <option value="stock-desc">{t.marketplace.sortStock}</option>
+              </select>
+            </div>
+          </div>
+
+          {harvestLots.length === 0 ? (
+            <div className="mt-8 rounded-xl border border-zinc-200 bg-white px-6 py-14 text-center">
               <p className="font-[family-name:var(--font-display)] text-lg font-medium text-zinc-900">
                 {t.marketplace.emptyTitle}
               </p>
@@ -590,66 +444,17 @@ export function ShoshyoApp() {
               </p>
               <button
                 type="button"
-                onClick={resetAllFilters}
+                onClick={() => {
+                  setHarvestSubFilter("All");
+                  setPilotOnly(false);
+                  setSearchQuery("");
+                }}
                 className="mt-4 inline-flex min-h-10 items-center rounded-lg border border-zinc-300 bg-[#FAF9F6] px-4 py-2 text-xs font-medium text-zinc-800 hover:border-zinc-400"
               >
                 {t.marketplace.resetFilters}
               </button>
             </div>
-          </section>
-        )}
-
-        {/* PART 1: WHAT FARMERS SELL — Fresh Produce, Grains & Orchard Harvests */}
-        {showHarvestsSection && harvestLots.length > 0 && (
-          <section
-            id="harvests"
-            className="mx-auto max-w-[1200px] px-6 py-14 lg:py-16"
-          >
-            <div className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-6 md:flex-row md:items-end">
-              <div>
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#1B4332]">
-                  <Wheat className="h-4 w-4" strokeWidth={1.75} />
-                  <span>{t.marketplace.harvestSectionTag}</span>
-                </div>
-                <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
-                  {t.marketplace.harvestSectionTitle}
-                </h2>
-                <p className="mt-1.5 max-w-2xl text-sm text-zinc-600">
-                  {t.marketplace.harvestSectionSub}
-                </p>
-              </div>
-
-              <div
-                role="tablist"
-                aria-label="Filter farmer harvests"
-                className="flex flex-wrap items-center gap-1 self-start rounded-lg bg-[#F0EEE8] p-1 md:self-auto"
-              >
-                {(
-                  ["All", "Fresh Produce", "Grains & Pulses"] as HarvestSubFilter[]
-                ).map((sub) => {
-                  const active = harvestSubFilter === sub;
-                  return (
-                    <button
-                      key={sub}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setHarvestSubFilter(sub)}
-                      className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                        active
-                          ? "bg-white text-zinc-900 shadow-xs"
-                          : "text-zinc-600 hover:text-zinc-900"
-                      }`}
-                    >
-                      {sub === "All"
-                        ? t.marketplace.allHarvests
-                        : CATEGORY_LABELS[sub]?.[lang] || sub}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
+          ) : (
             <div className="mt-8 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
               {harvestLots.map((listing) => (
                 <ProductCard
@@ -660,547 +465,76 @@ export function ShoshyoApp() {
                 />
               ))}
             </div>
-          </section>
-        )}
-
-        {/* PART 2: WHAT FARMERS BUY — Dedicated Inputs & Agricultural Solutions */}
-        {showInputsSection &&
-          (seedLots.length > 0 ||
-            pesticideLots.length > 0 ||
-            fertilizerLots.length > 0 ||
-            equipmentLots.length > 0) && (
-            <section
-              id="inputs"
-              className="border-t border-zinc-200/80 bg-[#F7F5EF]"
-            >
-              {/* Inputs Section Intro Banner */}
-              <div className="border-b border-zinc-200/80 bg-[#F0EEE7]">
-                <div className="mx-auto flex max-w-[1200px] flex-col justify-between gap-6 px-6 py-10 md:flex-row md:items-end">
-                  <div className="max-w-2xl">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-[#1B4332]">
-                      {t.marketplace.inputsBandTag}
-                    </p>
-                    <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
-                      {t.marketplace.inputsBandTitle}
-                    </h2>
-                    <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
-                      {t.marketplace.inputsBandSub}
-                    </p>
-                  </div>
-
-                  <Link
-                    href="/advisory"
-                    className="inline-flex min-h-10 items-center gap-2 self-start rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-900 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap shrink-0 md:self-auto"
-                  >
-                    <span>{t.marketplace.advisoryBannerBtn}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Four Dedicated Agricultural Solution Subsections */}
-              <div className="mx-auto max-w-[1200px] divide-y divide-zinc-200/80 px-6">
-                {inputSubsections.map((section) => {
-                  if (section.items.length === 0) return null;
-                  return (
-                    <div
-                      key={section.id}
-                      id={section.id}
-                      className="py-12 lg:py-14"
-                    >
-                      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                        <div className="flex items-start gap-3.5">
-                          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-300/80 bg-white">
-                            {section.icon}
-                          </div>
-                          <div>
-                            <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl">
-                              {section.title}
-                            </h3>
-                            <p className="mt-1 text-sm text-zinc-600">
-                              {section.subtitle}
-                            </p>
-                          </div>
-                        </div>
-                        <span className="font-mono text-xs tabular-nums text-zinc-500 whitespace-nowrap">
-                          {section.items.length}{" "}
-                          {lang === "bn" ? "টি পণ্য" : "verified lots"}
-                        </span>
-                      </div>
-
-                      <div className="mt-7 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-                        {section.items.map((listing) => (
-                          <ProductCard
-                            key={listing.id}
-                            listing={listing}
-                            onSelect={(item) => setActiveListing(item)}
-                            onQuickAdd={(item) => addToBasket(item, 1)}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
           )}
-
-        {/* PART 3: Transparent Market Rates & Direct Lot Publisher */}
-        <section className="border-t border-zinc-200/80 bg-[#F3F1EB]">
-          <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-6 py-14 lg:grid-cols-12 lg:py-16">
-            {/* Transparent Price Index & Buyer Demand Requests */}
-            <div id="rates" className="lg:col-span-7">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-                <div>
-                  <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900">
-                    {ratesTab === "rates"
-                      ? t.ratesAndSell.ratesTitle
-                      : t.ratesAndSell.demandTitle}
-                  </h2>
-                  <p className="mt-1.5 text-sm text-zinc-600">
-                    {ratesTab === "rates"
-                      ? t.ratesAndSell.ratesSub
-                      : t.ratesAndSell.demandSub}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-1 self-start rounded-lg border border-zinc-200 bg-white p-1 sm:self-auto">
-                  <button
-                    type="button"
-                    onClick={() => setRatesTab("rates")}
-                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      ratesTab === "rates"
-                        ? "bg-[#1B4332] text-white"
-                        : "text-zinc-600 hover:text-zinc-900"
-                    }`}
-                  >
-                    {t.ratesAndSell.tabRates}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRatesTab("demand")}
-                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      ratesTab === "demand"
-                        ? "bg-[#1B4332] text-white"
-                        : "text-zinc-600 hover:text-zinc-900"
-                    }`}
-                  >
-                    {t.ratesAndSell.tabDemand} ({BUYER_DEMAND_REQUESTS.length})
-                  </button>
-                </div>
-              </div>
-
-              {ratesTab === "rates" ? (
-                <div className="mt-6 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-                  <table className="w-full border-collapse text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-zinc-200 bg-[#FAF9F6] text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                        <th className="px-4 py-3">
-                          {t.ratesAndSell.colCommodity}
-                        </th>
-                        <th className="px-4 py-3 text-right">
-                          {t.ratesAndSell.colFarmGate}
-                        </th>
-                        <th className="px-4 py-3 text-right">
-                          {t.ratesAndSell.colWholesale}
-                        </th>
-                        <th className="px-4 py-3 text-right">
-                          {t.ratesAndSell.colRetail}
-                        </th>
-                        <th className="px-4 py-3">
-                          {t.ratesAndSell.colSupply}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-100">
-                      {MARKET_RATES.map((row) => {
-                        const bnRow =
-                          lang === "bn" ? MARKET_RATES_BN[row.id] : undefined;
-                        return (
-                          <tr key={row.id} className="hover:bg-[#FAF9F6]/70">
-                            <td className="px-4 py-3.5">
-                              <div className="font-medium text-zinc-900">
-                                {bnRow ? bnRow.commodity : row.commodity}
-                              </div>
-                              <div className="text-xs text-zinc-500">
-                                {bnRow ? bnRow.grade : row.grade} ·{" "}
-                                {bnRow ? bnRow.origin : row.origin} ·{" "}
-                                {lang === "bn"
-                                  ? `প্রতি ${bnRow ? bnRow.unit : row.unit}`
-                                  : `per ${row.unit}`}
-                              </div>
-                            </td>
-                            <td className="px-4 py-3.5 text-right font-mono text-xs font-semibold tabular-nums text-[#1B4332]">
-                              {formatBdt(row.farmGateBdt)}
-                            </td>
-                            <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-zinc-800">
-                              {formatBdt(row.wholesaleBdt)}
-                            </td>
-                            <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-zinc-500">
-                              {formatBdt(row.retailBdt)}
-                            </td>
-                            <td className="px-4 py-3.5 text-xs text-zinc-600">
-                              {bnRow ? bnRow.supplyState : row.supplyState}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                  <div className="flex items-center justify-between border-t border-zinc-200 bg-[#FAF9F6] px-4 py-3 text-xs">
-                    <span className="text-zinc-500">
-                      {lang === "bn"
-                        ? "যশোর–ঢাকা, ডিএএম ও বিবিএস সম্পূর্ণ ১৩-কলাম বিশ্লেষণ দেখুন"
-                        : "Explore Jashore–Dhaka, DAM, & BBS 13-column analysis"}
-                    </span>
-                    <Link
-                      href="/prices"
-                      className="inline-flex items-center gap-1 font-semibold text-[#1B4332] hover:underline whitespace-nowrap"
-                    >
-                      <span>{t.nav.prices}</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-6 space-y-3">
-                  {BUYER_DEMAND_REQUESTS.map((req) => {
-                    const bnReq =
-                      lang === "bn" ? BUYER_DEMAND_BN[req.id] : undefined;
-                    return (
-                      <div
-                        key={req.id}
-                        className="flex flex-col justify-between gap-4 rounded-xl border border-zinc-200 bg-white p-5 sm:flex-row sm:items-center"
-                      >
-                        <div>
-                          <div className="text-xs text-zinc-500">
-                            {bnReq ? bnReq.buyerName : req.buyerName} ·{" "}
-                            {bnReq ? bnReq.buyerRole : req.buyerRole} ·{" "}
-                            {bnReq
-                              ? bnReq.deliveryUpazila
-                              : req.deliveryUpazila}
-                          </div>
-                          <div className="mt-1 text-base font-semibold text-zinc-900">
-                            {bnReq ? bnReq.cropRequested : req.cropRequested}
-                          </div>
-                          <div className="mt-1 font-mono text-xs tabular-nums text-zinc-600">
-                            {bnReq ? bnReq.quantityNeeded : req.quantityNeeded}{" "}
-                            ·{" "}
-                            <span className="font-semibold text-[#1B4332]">
-                              {formatBdt(req.targetFarmGateBdt)} /{" "}
-                              {bnReq ? bnReq.unit : req.unit}
-                            </span>{" "}
-                            · {bnReq ? bnReq.pickupWindow : req.pickupWindow}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handlePrefillFromDemand(req)}
-                          className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#1B4332] bg-white px-4 py-2 text-xs font-medium text-[#1B4332] transition-colors hover:bg-[#1B4332] hover:text-white whitespace-nowrap shrink-0"
-                        >
-                          {t.ratesAndSell.offerHarvest}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Publish a Direct Lot Form */}
-            <div id="sell" className="lg:col-span-5">
-              <div className="rounded-xl border border-zinc-200 bg-white p-6 sm:p-7">
-                <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold tracking-tight text-zinc-900">
-                  {t.ratesAndSell.sellTitle}
-                </h2>
-                <p className="mt-1 text-sm text-zinc-600">
-                  {t.ratesAndSell.sellSub}
-                </p>
-
-                <form
-                  onSubmit={handlePublishListing}
-                  className="mt-5 space-y-3.5"
-                >
-                  <div>
-                    <label
-                      htmlFor="lot-title"
-                      className="block text-xs font-medium text-zinc-700"
-                    >
-                      {t.ratesAndSell.lotTitleLabel}
-                    </label>
-                    <input
-                      id="lot-title"
-                      type="text"
-                      value={newTitle}
-                      onChange={(e) => setNewTitle(e.target.value)}
-                      placeholder={t.ratesAndSell.lotTitlePlaceholder}
-                      className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:bg-white focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="lot-category"
-                        className="block text-xs font-medium text-zinc-700"
-                      >
-                        {t.ratesAndSell.categoryLabel}
-                      </label>
-                      <select
-                        id="lot-category"
-                        value={newCategory}
-                        onChange={(e) =>
-                          handleCategoryChange(e.target.value as Category)
-                        }
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
-                      >
-                        <optgroup
-                          label={
-                            lang === "bn"
-                              ? "কৃষকের ফসল (বিক্রয়ের জন্য)"
-                              : "Farmer Harvests (For Sale)"
-                          }
-                        >
-                          <option value="Fresh Produce">
-                            {CATEGORY_LABELS["Fresh Produce"][lang]}
-                          </option>
-                          <option value="Grains & Pulses">
-                            {CATEGORY_LABELS["Grains & Pulses"][lang]}
-                          </option>
-                        </optgroup>
-                        <optgroup
-                          label={
-                            lang === "bn"
-                              ? "কৃষি উপকরণ ও যন্ত্রপাতি"
-                              : "Farm Inputs & Equipment"
-                          }
-                        >
-                          <option value="Seeds & Seedlings">
-                            {CATEGORY_LABELS["Seeds & Seedlings"][lang]}
-                          </option>
-                          <option value="Pesticides & Crop Protection">
-                            {
-                              CATEGORY_LABELS["Pesticides & Crop Protection"][
-                                lang
-                              ]
-                            }
-                          </option>
-                          <option value="Fertilizers & Soil Nutrition">
-                            {
-                              CATEGORY_LABELS["Fertilizers & Soil Nutrition"][
-                                lang
-                              ]
-                            }
-                          </option>
-                          <option value="Farming Equipment">
-                            {CATEGORY_LABELS["Farming Equipment"][lang]}
-                          </option>
-                        </optgroup>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="lot-role"
-                        className="block text-xs font-medium text-zinc-700"
-                      >
-                        {t.ratesAndSell.roleLabel}
-                      </label>
-                      <select
-                        id="lot-role"
-                        value={newSellerRole}
-                        onChange={(e) =>
-                          setNewSellerRole(e.target.value as SellerRole)
-                        }
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
-                      >
-                        <option value="Farmer">{t.marketplace.farmers}</option>
-                        <option value="Input Supplier">
-                          {t.marketplace.suppliers}
-                        </option>
-                        <option value="Retail Cooperative">
-                          {t.marketplace.coops}
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="lot-seller"
-                        className="block text-xs font-medium text-zinc-700"
-                      >
-                        {t.ratesAndSell.sellerNameLabel}
-                      </label>
-                      <input
-                        id="lot-seller"
-                        type="text"
-                        value={newSellerName}
-                        onChange={(e) => setNewSellerName(e.target.value)}
-                        placeholder={t.ratesAndSell.sellerNamePlaceholder}
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:bg-white focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="lot-upazila"
-                        className="block text-xs font-medium text-zinc-700"
-                      >
-                        {t.ratesAndSell.upazilaLabel}
-                      </label>
-                      <input
-                        id="lot-upazila"
-                        type="text"
-                        value={newUpazila}
-                        onChange={(e) => setNewUpazila(e.target.value)}
-                        placeholder="Bogura Sadar"
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-3">
-                    <div>
-                      <label
-                        htmlFor="lot-unit"
-                        className="block text-xs font-medium text-zinc-700"
-                      >
-                        {t.ratesAndSell.unitLabel}
-                      </label>
-                      <input
-                        id="lot-unit"
-                        type="text"
-                        value={newUnit}
-                        onChange={(e) => setNewUnit(e.target.value)}
-                        placeholder="kg"
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="lot-price"
-                        className="block text-xs font-medium text-zinc-700"
-                      >
-                        {t.ratesAndSell.priceLabel}
-                      </label>
-                      <input
-                        id="lot-price"
-                        type="number"
-                        min="1"
-                        value={newFarmGatePrice}
-                        onChange={(e) => setNewFarmGatePrice(e.target.value)}
-                        placeholder="55"
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="lot-stock"
-                        className="block text-xs font-medium text-zinc-700"
-                      >
-                        {t.ratesAndSell.stockLabel}
-                      </label>
-                      <input
-                        id="lot-stock"
-                        type="number"
-                        min="1"
-                        value={newStockQty}
-                        onChange={(e) => setNewStockQty(e.target.value)}
-                        placeholder="200"
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  {publishNotice && (
-                    <p className="flex items-center gap-1.5 text-xs font-medium text-[#1B4332]">
-                      <Check className="h-3.5 w-3.5 shrink-0" />
-                      <span>{publishNotice}</span>
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#1B4332] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#143326] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332]"
-                  >
-                    <Plus className="h-4 w-4" />
-                    <span>{t.ratesAndSell.publishBtn}</span>
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
         </section>
 
-        {/* PART 4: Simplified Business Value Proposition & Ecosystem Links */}
+        {/* Section 4: Simplified Business Value Proposition & Ecosystem Links */}
         <section
           id="network"
-          className="mx-auto max-w-[1200px] px-6 py-14 lg:py-16"
+          className="border-t border-zinc-200/80 bg-[#F3F1EB]"
         >
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900">
-                {t.valueProp.title}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                {t.valueProp.subtitle}
-              </p>
+          <div className="mx-auto max-w-[1200px] px-6 py-14 lg:py-16">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div className="max-w-2xl">
+                <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900">
+                  {t.valueProp.title}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+                  {t.valueProp.subtitle}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  href="/advisory"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-900 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap shrink-0"
+                >
+                  <span>{t.valueProp.ctaAdvisory}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/pilot"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-900 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap shrink-0"
+                >
+                  <span>{t.valueProp.ctaPilot}</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <Link
-                href="/advisory"
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-900 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap shrink-0"
-              >
-                <span>{t.valueProp.ctaAdvisory}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link
-                href="/pilot"
-                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-900 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap shrink-0"
-              >
-                <span>{t.valueProp.ctaPilot}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-8 border-t border-zinc-200 pt-8 md:grid-cols-3">
-            <div>
-              <div className="font-mono text-xs text-zinc-500">
-                {t.valueProp.p1Tag}
+            <div className="mt-8 grid grid-cols-1 gap-8 border-t border-zinc-200 pt-8 md:grid-cols-3">
+              <div>
+                <div className="font-mono text-xs text-zinc-500">
+                  {t.valueProp.p1Tag}
+                </div>
+                <h3 className="mt-2 text-base font-semibold text-zinc-900">
+                  {t.valueProp.p1Title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+                  {t.valueProp.p1Body}
+                </p>
               </div>
-              <h3 className="mt-2 text-base font-semibold text-zinc-900">
-                {t.valueProp.p1Title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                {t.valueProp.p1Body}
-              </p>
-            </div>
-            <div>
-              <div className="font-mono text-xs text-zinc-500">
-                {t.valueProp.p2Tag}
+              <div>
+                <div className="font-mono text-xs text-zinc-500">
+                  {t.valueProp.p2Tag}
+                </div>
+                <h3 className="mt-2 text-base font-semibold text-zinc-900">
+                  {t.valueProp.p2Title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+                  {t.valueProp.p2Body}
+                </p>
               </div>
-              <h3 className="mt-2 text-base font-semibold text-zinc-900">
-                {t.valueProp.p2Title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                {t.valueProp.p2Body}
-              </p>
-            </div>
-            <div>
-              <div className="font-mono text-xs text-zinc-500">
-                {t.valueProp.p3Tag}
+              <div>
+                <div className="font-mono text-xs text-zinc-500">
+                  {t.valueProp.p3Tag}
+                </div>
+                <h3 className="mt-2 text-base font-semibold text-zinc-900">
+                  {t.valueProp.p3Title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+                  {t.valueProp.p3Body}
+                </p>
               </div>
-              <h3 className="mt-2 text-base font-semibold text-zinc-900">
-                {t.valueProp.p3Title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                {t.valueProp.p3Body}
-              </p>
             </div>
           </div>
         </section>
@@ -1217,21 +551,27 @@ export function ShoshyoApp() {
             <span>{t.footer.copyright}</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
-            <a href="#harvests" className="hover:text-zinc-900">
+            <Link href="/" className="hover:text-zinc-900">
               {t.marketplace.jumpHarvests}
-            </a>
-            <a href="#seeds" className="hover:text-zinc-900">
+            </Link>
+            <Link href="/inputs?tab=seeds" className="hover:text-zinc-900">
               {t.marketplace.jumpSeeds}
-            </a>
-            <a href="#pesticides" className="hover:text-zinc-900">
+            </Link>
+            <Link href="/inputs?tab=pesticides" className="hover:text-zinc-900">
               {t.marketplace.jumpPesticides}
-            </a>
-            <a href="#fertilizers" className="hover:text-zinc-900">
+            </Link>
+            <Link
+              href="/inputs?tab=fertilizers"
+              className="hover:text-zinc-900"
+            >
               {t.marketplace.jumpFertilizers}
-            </a>
-            <a href="#equipment" className="hover:text-zinc-900">
+            </Link>
+            <Link href="/inputs?tab=equipment" className="hover:text-zinc-900">
               {t.marketplace.jumpEquipment}
-            </a>
+            </Link>
+            <Link href="/sell" className="hover:text-zinc-900">
+              {t.nav.sell}
+            </Link>
             <Link href="/prices" className="hover:text-zinc-900">
               {t.nav.prices}
             </Link>

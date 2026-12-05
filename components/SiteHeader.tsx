@@ -13,9 +13,12 @@ export function SiteHeader() {
     useMarketplace();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const isPilotPage = pathname === "/pilot";
-  const isAdvisoryPage = pathname === "/advisory";
+  const isHomePage = pathname === "/";
+  const isInputsPage = pathname === "/inputs";
   const isPricesPage = pathname === "/prices";
+  const isAdvisoryPage = pathname === "/advisory";
+  const isSellPage = pathname === "/sell";
+  const isPilotPage = pathname === "/pilot";
   const t = UI_TEXT[lang];
 
   return (
@@ -29,20 +32,24 @@ export function SiteHeader() {
           {t.brand}
         </Link>
 
-        {/* Zone 2: Concise single-line navigation links */}
+        {/* Zone 2: Dedicated multi-page navigation */}
         <nav
           aria-label="Primary Navigation"
           className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium text-zinc-600"
         >
           <Link
-            href="/#harvests"
-            className="hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            href="/"
+            className={`hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
+              isHomePage ? "text-[#1B4332] font-semibold underline" : ""
+            }`}
           >
             {t.nav.marketplace}
           </Link>
           <Link
-            href="/#inputs"
-            className="hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            href="/inputs"
+            className={`hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
+              isInputsPage ? "text-[#1B4332] font-semibold underline" : ""
+            }`}
           >
             {t.nav.inputs}
           </Link>
@@ -63,8 +70,10 @@ export function SiteHeader() {
             {t.nav.advisory}
           </Link>
           <Link
-            href="/#sell"
-            className="hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            href="/sell"
+            className={`hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
+              isSellPage ? "text-[#1B4332] font-semibold underline" : ""
+            }`}
           >
             {t.nav.sell}
           </Link>
@@ -125,14 +134,14 @@ export function SiteHeader() {
           className="flex flex-wrap gap-x-6 gap-y-2 border-t border-zinc-200 bg-white px-6 py-3 text-sm font-medium text-zinc-700 md:hidden"
         >
           <Link
-            href="/#harvests"
+            href="/"
             onClick={() => setIsMobileMenuOpen(false)}
             className="whitespace-nowrap"
           >
             {t.nav.marketplace}
           </Link>
           <Link
-            href="/#inputs"
+            href="/inputs"
             onClick={() => setIsMobileMenuOpen(false)}
             className="whitespace-nowrap"
           >
@@ -153,7 +162,7 @@ export function SiteHeader() {
             {t.nav.advisory}
           </Link>
           <Link
-            href="/#sell"
+            href="/sell"
             onClick={() => setIsMobileMenuOpen(false)}
             className="whitespace-nowrap"
           >

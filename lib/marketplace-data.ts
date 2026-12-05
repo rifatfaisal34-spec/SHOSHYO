@@ -29,6 +29,7 @@ export const INPUT_CATEGORIES: Category[] = [
 ];
 
 export type VisualKind =
+  | "produce"
   | "irrigation"
   | "bioprotect"
   | "seeds"
@@ -119,11 +120,11 @@ export interface ImplementationPhase {
 
 export const INITIAL_LISTINGS: MarketplaceListing[] = [
   // ==========================================================
-  // PART 1: WHAT FARMERS SELL (Fresh Produce & Grains/Pulses)
+  // PART 1: WHAT FARMERS SELL (Single-Product Harvests Only)
   // ==========================================================
   {
     id: "lot-brinjal-01",
-    title: "Deshi Tal & Lomba Begun (Purple Brinjal)",
+    title: "Deshi Tal Begun (Purple Brinjal)",
     category: "Fresh Produce",
     sellerName: "Bogura Growers Collective",
     sellerRole: "Farmer",
@@ -138,7 +139,7 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
     gradeLabel: "Grade A · Zero Borer",
     harvestOrBatchNote: "Morning haat harvest",
     description:
-      "Freshly picked glossy Bangladeshi round and long purple brinjal (তাল ও লম্বা বেগুন), hand-sorted at farm gate and packed in ventilated bamboo jhuri with instant bKash payment on pickup.",
+      "Freshly picked glossy Bangladeshi purple brinjal (তাল বেগুন), hand-sorted at farm gate and packed in ventilated bamboo jhuri with instant bKash payment on pickup.",
     image: bdBrinjalImg,
     bulkTiers: [
       { minQty: 1, label: "Standard (1–19 kg)", discountPercent: 0 },
@@ -148,13 +149,13 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
   },
   {
     id: "lot-sheem-02",
-    title: "Deshi Sheem (Country Beans) & Phulkopi Lot",
+    title: "Deshi Sheem (Winter Country Beans)",
     category: "Fresh Produce",
     sellerName: "Satmail–Barinagar Krishi Cluster",
     sellerRole: "Farmer",
     originRegion: "Jashore, Khulna",
     upazila: "Bogura Sadar",
-    unit: "40 kg crate",
+    unit: "40 kg basket",
     unitWeightKg: 40,
     farmGatePriceBdt: 1840,
     platformLogisticsBdt: 110,
@@ -163,7 +164,7 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
     gradeLabel: "Grade A · Winter Harvest",
     harvestOrBatchNote: "Direct Satmail & Bogura dispatch",
     description:
-      "Crisp flat Bangladeshi country beans (দেশি শিম) paired with tight winter cauliflower heads in bamboo baskets—bypassing multi-layer aratdar markups between district wholesale and Dhaka retail.",
+      "Crisp flat Bangladeshi country beans (দেশি শিম) sorted into 40 kg bamboo baskets—bypassing multi-layer aratdar markups between district wholesale and Dhaka retail.",
     image: bdSheemCauliflowerImg,
     bulkTiers: [
       { minQty: 1, label: "Single Basket (1–3)", discountPercent: 0 },
@@ -172,8 +173,33 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
     ],
   },
   {
+    id: "lot-phulkopi-16",
+    title: "Winter Phulkopi (Cauliflower)",
+    category: "Fresh Produce",
+    sellerName: "Shibganj Krishi Cluster",
+    sellerRole: "Farmer",
+    originRegion: "Bogura, Rajshahi",
+    upazila: "Bogura Sadar",
+    unit: "piece",
+    unitWeightKg: 1,
+    farmGatePriceBdt: 40,
+    platformLogisticsBdt: 4,
+    retailBenchmarkBdt: 60,
+    stockQty: 640,
+    gradeLabel: "Grade A · Tight Curd",
+    harvestOrBatchNote: "Morning field cut",
+    description:
+      "Compact, snow-white Bangladeshi winter cauliflower heads (শীতের ফুলকপি) trimmed with protective outer leaves and counted directly at farm gate.",
+    visualKind: "produce",
+    bulkTiers: [
+      { minQty: 1, label: "Standard (1–24 pcs)", discountPercent: 0 },
+      { minQty: 25, label: "Retail Lot (25–99 pcs)", discountPercent: 6 },
+      { minQty: 100, label: "Wholesale (100+ pcs)", discountPercent: 11 },
+    ],
+  },
+  {
     id: "lot-chilli-tomato-03",
-    title: "Bogura Kacha Morich & Deshi Field Tomato",
+    title: "Bogura Kacha Morich (Green Chilli)",
     category: "Fresh Produce",
     sellerName: "Shibganj Krishi Cluster",
     sellerRole: "Farmer",
@@ -183,12 +209,12 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
     unitWeightKg: 1,
     farmGatePriceBdt: 78,
     platformLogisticsBdt: 5,
-    retailBenchmarkBdt: 130,
+    retailBenchmarkBdt: 120,
     stockQty: 480,
     gradeLabel: "Grade A · Scale Checked",
     harvestOrBatchNote: "Picked before 8:00 AM",
     description:
-      "Pungent slender Bangladeshi green chillies (কাঁচা মরিচ) and firm local deshi tomatoes sorted into bamboo baskets with zero dhorta weight deductions.",
+      "Pungent slender Bangladeshi green chillies (কাঁচা মরিচ) sorted into ventilated bamboo baskets with zero dhorta weight deductions.",
     image: bdChilliTomatoImg,
     bulkTiers: [
       { minQty: 1, label: "Standard (1–19 kg)", discountPercent: 0 },
@@ -197,8 +223,33 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
     ],
   },
   {
+    id: "lot-tomato-17",
+    title: "Deshi Field Tomato (Lal Tomato)",
+    category: "Fresh Produce",
+    sellerName: "Bogura Growers Collective",
+    sellerRole: "Farmer",
+    originRegion: "Bogura, Rajshahi",
+    upazila: "Bogura Sadar",
+    unit: "kg",
+    unitWeightKg: 1,
+    farmGatePriceBdt: 82,
+    platformLogisticsBdt: 6,
+    retailBenchmarkBdt: 140,
+    stockQty: 540,
+    gradeLabel: "Grade A · Breaker Pink",
+    harvestOrBatchNote: "Zero bruised bottom-layer packing",
+    description:
+      "Firm local deshi field tomatoes (দেশি টমেটো) harvested at breaker-pink maturity and packed in shallow crates so bottom fruit never crushes in transit.",
+    visualKind: "produce",
+    bulkTiers: [
+      { minQty: 1, label: "Standard (1–19 kg)", discountPercent: 0 },
+      { minQty: 20, label: "Retail Crate (20–99 kg)", discountPercent: 6 },
+      { minQty: 100, label: "Wholesale (100+ kg)", discountPercent: 11 },
+    ],
+  },
+  {
     id: "lot-potato-potol-04",
-    title: "Notun Alu (New Potato), Potol & Lau Mixed Lot",
+    title: "Notun Alu (Fresh New Potato)",
     category: "Fresh Produce",
     sellerName: "Jashore Charmatha Farmers",
     sellerRole: "Farmer",
@@ -213,12 +264,87 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
     gradeLabel: "Grade A · Freshly Dug",
     harvestOrBatchNote: "Zero cold-storage delay",
     description:
-      "Freshly dug Bangladeshi new potatoes (নতুন আলু) paired with striped pointed gourds (পটল) and tender bottle gourds (লাউ) in breathable jute sacks.",
+      "Freshly dug thin-skinned Bangladeshi new potatoes (নতুন আলু) graded by size and packed in breathable 50 kg jute sacks.",
     image: bdPotatoGourdImg,
     bulkTiers: [
       { minQty: 1, label: "Single Sack (1–3)", discountPercent: 0 },
       { minQty: 4, label: "Retailer Lot (4–14)", discountPercent: 5 },
       { minQty: 15, label: "Wholesale Truck (15+)", discountPercent: 10 },
+    ],
+  },
+  {
+    id: "lot-potol-18",
+    title: "Deshi Potol (Striped Pointed Gourd)",
+    category: "Fresh Produce",
+    sellerName: "Jashore Charmatha Farmers",
+    sellerRole: "Farmer",
+    originRegion: "Jashore, Khulna",
+    upazila: "Jashore Sadar",
+    unit: "kg",
+    unitWeightKg: 1,
+    farmGatePriceBdt: 44,
+    platformLogisticsBdt: 4,
+    retailBenchmarkBdt: 90,
+    stockQty: 410,
+    gradeLabel: "Grade A · Tender Flesh",
+    harvestOrBatchNote: "Satmail wholesale direct",
+    description:
+      "Tender dark-green striped Bangladeshi pointed gourds (দেশি পটল) picked fresh in Jashore with firm skin and minimal seed hardness.",
+    visualKind: "produce",
+    bulkTiers: [
+      { minQty: 1, label: "Standard (1–19 kg)", discountPercent: 0 },
+      { minQty: 20, label: "Retail Lot (20–99 kg)", discountPercent: 6 },
+      { minQty: 100, label: "Wholesale (100+ kg)", discountPercent: 11 },
+    ],
+  },
+  {
+    id: "lot-lau-19",
+    title: "Kochi Lau (Tender Bottle Gourd)",
+    category: "Fresh Produce",
+    sellerName: "Bogura Growers Collective",
+    sellerRole: "Farmer",
+    originRegion: "Bogura, Rajshahi",
+    upazila: "Bogura Sadar",
+    unit: "piece",
+    unitWeightKg: 1.5,
+    farmGatePriceBdt: 32,
+    platformLogisticsBdt: 4,
+    retailBenchmarkBdt: 90,
+    stockQty: 390,
+    gradeLabel: "Grade A · 1.5 kg Avg",
+    harvestOrBatchNote: "Early morning vine pick",
+    description:
+      "Young pale-green Bangladeshi bottle gourds (কচি লাউ) harvested early on the vine with soft skin and crisp flesh.",
+    visualKind: "produce",
+    bulkTiers: [
+      { minQty: 1, label: "Standard (1–19 pcs)", discountPercent: 0 },
+      { minQty: 20, label: "Retailer Lot (20–79 pcs)", discountPercent: 6 },
+      { minQty: 80, label: "Wholesale (80+ pcs)", discountPercent: 12 },
+    ],
+  },
+  {
+    id: "lot-mango-05",
+    title: "Tree-Ripened Himsagar Mango",
+    category: "Fresh Produce",
+    sellerName: "Chapainawabganj Orchard Guild",
+    sellerRole: "Farmer",
+    originRegion: "Chapainawabganj",
+    upazila: "Shibganj",
+    unit: "10 kg crate",
+    unitWeightKg: 10,
+    farmGatePriceBdt: 920,
+    platformLogisticsBdt: 75,
+    retailBenchmarkBdt: 1350,
+    stockQty: 140,
+    gradeLabel: "Export Select · Carbide-Free",
+    harvestOrBatchNote: "Direct orchard dispatch",
+    description:
+      "Naturally matured Himsagar mangoes packed in slatted pine harvest crates with protective leaf cushioning. Direct orchard dispatch for retailers and households.",
+    image: produceMangoesImg,
+    bulkTiers: [
+      { minQty: 1, label: "Household (1–4 crates)", discountPercent: 0 },
+      { minQty: 5, label: "Retailer (5–24 crates)", discountPercent: 6 },
+      { minQty: 25, label: "Wholesale (25+ crates)", discountPercent: 12 },
     ],
   },
   {
@@ -246,38 +372,13 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
       { minQty: 20, label: "Bulk Pallet (20+)", discountPercent: 10 },
     ],
   },
-  {
-    id: "lot-mango-05",
-    title: "Tree-Ripened Himsagar Mango Crate",
-    category: "Fresh Produce",
-    sellerName: "Chapainawabganj Orchard Guild",
-    sellerRole: "Farmer",
-    originRegion: "Chapainawabganj",
-    upazila: "Shibganj",
-    unit: "10 kg crate",
-    unitWeightKg: 10,
-    farmGatePriceBdt: 920,
-    platformLogisticsBdt: 75,
-    retailBenchmarkBdt: 1350,
-    stockQty: 140,
-    gradeLabel: "Export Select · Carbide-Free",
-    harvestOrBatchNote: "Direct orchard dispatch",
-    description:
-      "Naturally matured Himsagar mangoes packed in slatted pine harvest crates with protective leaf cushioning. Direct orchard dispatch for retailers and households.",
-    image: produceMangoesImg,
-    bulkTiers: [
-      { minQty: 1, label: "Household (1–4 crates)", discountPercent: 0 },
-      { minQty: 5, label: "Retailer (5–24 crates)", discountPercent: 6 },
-      { minQty: 25, label: "Wholesale (25+ crates)", discountPercent: 12 },
-    ],
-  },
 
   // ==========================================================
-  // PART 2A: SEEDS & SEEDLINGS (Farmers Buy)
+  // PART 2A: SEEDS & SEEDLINGS (Farmers Buy - Single Items)
   // ==========================================================
   {
     id: "lot-seeds-03",
-    title: "Hybrid Maize & Vegetable Seed Pack",
+    title: "High-Yield Hybrid Maize Seed",
     category: "Seeds & Seedlings",
     sellerName: "Barind Agri-Input House",
     sellerRole: "Input Supplier",
@@ -292,7 +393,7 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
     gradeLabel: "94% Germination Certified",
     harvestOrBatchNote: "Sealed kraft moisture pouch",
     description:
-      "Certified high-yield hybrid maize and seasonal vegetable seed bundle sealed in moisture-barrier kraft pouches with sowing depth and spacing guides.",
+      "Certified high-yield hybrid maize seed sealed in moisture-barrier kraft pouches with sowing depth and spacing guides.",
     image: inputSeedsImg,
     bulkTiers: [
       { minQty: 1, label: "Smallholder (1–9 kg)", discountPercent: 0 },
@@ -302,7 +403,7 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
   },
   {
     id: "lot-seeds-paddy-08",
-    title: "BRRI Dhan-50 (Banglamati) Certified Seed",
+    title: "BRRI Dhan-50 (Banglamati) Paddy Seed",
     category: "Seeds & Seedlings",
     sellerName: "Dinajpur Seed Foundation",
     sellerRole: "Input Supplier",
@@ -327,36 +428,36 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
   },
   {
     id: "lot-seeds-winter-09",
-    title: "Bogura Winter Vegetable Nursery Seed Kit",
+    title: "BARI Hybrid Brinjal (Begun) Seed",
     category: "Seeds & Seedlings",
     sellerName: "Shibganj Seed Mart",
     sellerRole: "Input Supplier",
     originRegion: "Bogura, Rajshahi",
     upazila: "Bogura Sadar",
-    unit: "500 g combo box",
-    unitWeightKg: 0.5,
-    farmGatePriceBdt: 520,
+    unit: "100 g tin",
+    unitWeightKg: 0.1,
+    farmGatePriceBdt: 480,
     platformLogisticsBdt: 25,
-    retailBenchmarkBdt: 710,
+    retailBenchmarkBdt: 660,
     stockQty: 260,
-    gradeLabel: "BARI Hybrid · Disease Tolerant",
-    harvestOrBatchNote: "Begun, Sheem & Roma Tomato combo",
+    gradeLabel: "BARI Hybrid · Wilt Tolerant",
+    harvestOrBatchNote: "Single-variety Rabi brinjal seed",
     description:
-      "All-in-one Rabi vegetable seed kit containing BARI high-yield brinjal, country bean, and bacterial-wilt tolerant tomato varieties tailored for Bogura loamy soils.",
+      "Bacterial-wilt tolerant BARI hybrid purple brinjal seed suited for Bogura and Rajshahi loamy soils with high fruit set per cluster.",
     visualKind: "seeds",
     bulkTiers: [
-      { minQty: 1, label: "Single Plot (1–4 boxes)", discountPercent: 0 },
+      { minQty: 1, label: "Single Plot (1–4 tins)", discountPercent: 0 },
       { minQty: 5, label: "Farmer Group (5–19)", discountPercent: 7 },
-      { minQty: 20, label: "Dealer (20+ boxes)", discountPercent: 12 },
+      { minQty: 20, label: "Dealer (20+ tins)", discountPercent: 12 },
     ],
   },
 
   // ==========================================================
-  // PART 2B: PESTICIDES & CROP PROTECTION (Farmers Buy)
+  // PART 2B: PESTICIDES & CROP PROTECTION (Single Items)
   // ==========================================================
   {
     id: "lot-pheromone-07",
-    title: "Pheromone Trap & Bio-Shield Crop Kit (10-Pack)",
+    title: "Fruit-Fly Pheromone Trap (10-Pack)",
     category: "Pesticides & Crop Protection",
     sellerName: "Barind Agri-Input House",
     sellerRole: "Input Supplier",
@@ -369,9 +470,9 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
     retailBenchmarkBdt: 920,
     stockQty: 195,
     gradeLabel: "Zero-Residue Bio Control",
-    harvestOrBatchNote: "60-day cuelure + methyl eugenol",
+    harvestOrBatchNote: "60-day cuelure dispenser",
     description:
-      "Climate-smart pheromone trap bundle protecting tomato, cucurbit, and mango plots against fruit flies without synthetic chemical sprays—improving export & retail grade compliance.",
+      "Climate-smart pheromone trap pack protecting tomato, cucurbit, and mango plots against fruit flies without synthetic chemical sprays.",
     visualKind: "bioprotect",
     bulkTiers: [
       { minQty: 1, label: "1 Acre Pack (1–2)", discountPercent: 0 },
@@ -381,7 +482,7 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
   },
   {
     id: "lot-pest-neem-10",
-    title: "Cold-Pressed Neem Bio-Pesticide (Azadirachtin)",
+    title: "Cold-Pressed Neem Oil (Azadirachtin)",
     category: "Pesticides & Crop Protection",
     sellerName: "Barind Agri-Input House",
     sellerRole: "Input Supplier",
@@ -406,7 +507,7 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
   },
   {
     id: "lot-pest-blight-11",
-    title: "Copper Fungicide & Potato Late-Blight Shield",
+    title: "Copper Oxychloride 50 WP Fungicide",
     category: "Pesticides & Crop Protection",
     sellerName: "Jashore Crop Guard",
     sellerRole: "Input Supplier",
@@ -431,7 +532,7 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
   },
 
   // ==========================================================
-  // PART 2C: FERTILIZERS & SOIL NUTRITION (Farmers Buy)
+  // PART 2C: FERTILIZERS & SOIL NUTRITION (Single Items)
   // ==========================================================
   {
     id: "lot-compost-04",
@@ -447,8 +548,8 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
     platformLogisticsBdt: 20,
     retailBenchmarkBdt: 245,
     stockQty: 520,
-    gradeLabel: "Lab-Tested NPK",
-    harvestOrBatchNote: "2mm sieved humus",
+    gradeLabel: "Lab-Tested Humus",
+    harvestOrBatchNote: "2mm sieved organic compost",
     description:
       "Fine-screened organic vermicompost rich in beneficial soil microbes and humic matter. Improves water retention and root uptake across vegetable beds.",
     image: inputFertilizerImg,
@@ -460,22 +561,22 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
   },
   {
     id: "lot-fert-micro-12",
-    title: "Chelated Boron + Zinc Soil Micronutrient Pack",
+    title: "Chelated Zinc (Zn) Soil Micronutrient",
     category: "Fertilizers & Soil Nutrition",
     sellerName: "Mymensingh Bio-Soil Works",
     sellerRole: "Input Supplier",
     originRegion: "Mymensingh",
     upazila: "Bogura Sadar",
-    unit: "2 kg pack",
-    unitWeightKg: 2,
-    farmGatePriceBdt: 390,
+    unit: "1 kg pack",
+    unitWeightKg: 1,
+    farmGatePriceBdt: 350,
     platformLogisticsBdt: 25,
-    retailBenchmarkBdt: 520,
+    retailBenchmarkBdt: 470,
     stockQty: 275,
-    gradeLabel: "Chelated Zn + Solubor B",
-    harvestOrBatchNote: "Prevents flower & curd drop",
+    gradeLabel: "EDTA Chelated Zinc 12%",
+    harvestOrBatchNote: "Stops rice khaira & leaf stunting",
     description:
-      "Essential Bangladeshi soil micronutrient blend supplying chelated zinc and boron—eliminates hollow-stem in cauliflower, fruit cracking in tomatoes, and zinc deficiency in rice.",
+      "Water-soluble chelated zinc micronutrient preventing khaira leaf bronzing in paddy and boosting early root vigor in winter vegetables.",
     visualKind: "fertilizer",
     bulkTiers: [
       { minQty: 1, label: "1 Acre (1–4 packs)", discountPercent: 0 },
@@ -485,7 +586,7 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
   },
   {
     id: "lot-fert-npk-13",
-    title: "Balanced Root-Boost NPK + Humic Granules",
+    title: "NPK 15-15-15 Granular Fertilizer",
     category: "Fertilizers & Soil Nutrition",
     sellerName: "Gazipur Soil Lab Co-op",
     sellerRole: "Input Supplier",
@@ -497,10 +598,10 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
     platformLogisticsBdt: 80,
     retailBenchmarkBdt: 1750,
     stockQty: 145,
-    gradeLabel: "Slow-Release 15-15-15 + Humic",
+    gradeLabel: "Slow-Release 15-15-15",
     harvestOrBatchNote: "Basal & top-dress granules",
     description:
-      "Granulated balanced NPK enriched with potassium humate to reduce urea leaching in monsoon and sandy-loam soils while supporting sturdy fruiting.",
+      "Granulated balanced NPK 15-15-15 compound fertilizer reducing nutrient leaching in sandy-loam soils while supporting sturdy vegetable and paddy growth.",
     visualKind: "fertilizer",
     bulkTiers: [
       { minQty: 1, label: "Single Sack (1–4)", discountPercent: 0 },
@@ -510,7 +611,7 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
   },
 
   // ==========================================================
-  // PART 2D: FARMING EQUIPMENT & IRRIGATION (Farmers Buy)
+  // PART 2D: FARMING EQUIPMENT & IRRIGATION (Single Items)
   // ==========================================================
   {
     id: "lot-drip-06",
@@ -529,7 +630,7 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
     gradeLabel: "UV-Stabilized 16mm",
     harvestOrBatchNote: "400m lateral + screen filter",
     description:
-      "Complete low-pressure drip irrigation layout including inline emitters, screen filter, main manifold, and shut-off valves tailored for smallholder vegetable rows.",
+      "Complete low-pressure drip irrigation system with inline emitters, screen filter, main manifold, and shut-off valves tailored for smallholder vegetable rows.",
     visualKind: "irrigation",
     bulkTiers: [
       { minQty: 1, label: "Single Plot (1–2 kits)", discountPercent: 0 },
@@ -564,27 +665,27 @@ export const INITIAL_LISTINGS: MarketplaceListing[] = [
   },
   {
     id: "lot-equip-scale-15",
-    title: "100 kg Digital Field Scale + 4 Harvest Crates",
+    title: "100 kg Digital Hanging Field Scale",
     category: "Farming Equipment",
     sellerName: "Bogura Agri Hardware",
     sellerRole: "Input Supplier",
     originRegion: "Bogura, Rajshahi",
     upazila: "Bogura Sadar",
-    unit: "scale + 4 crates",
-    unitWeightKg: 11,
-    farmGatePriceBdt: 1850,
-    platformLogisticsBdt: 95,
-    retailBenchmarkBdt: 2480,
+    unit: "unit",
+    unitWeightKg: 1.2,
+    farmGatePriceBdt: 1180,
+    platformLogisticsBdt: 55,
+    retailBenchmarkBdt: 1580,
     stockQty: 92,
-    gradeLabel: "±20g Accuracy · HDPE Crates",
+    gradeLabel: "±20g Accuracy · Steel Hook",
     harvestOrBatchNote: "Anti-dhorta farm-gate weighing",
     description:
-      "Backlit 100 kg steel-hook digital hanging scale paired with 4 stackable ventilated 25 kg HDPE harvest crates so farmers verify exact lot weights before truck pickup.",
+      "Backlit 100 kg heavy-duty digital hanging scale with tare function and stainless steel hook so farmers verify exact harvest lot weights before truck pickup.",
     visualKind: "equipment",
     bulkTiers: [
-      { minQty: 1, label: "Farm Set (1–2 sets)", discountPercent: 0 },
-      { minQty: 3, label: "Cluster Set (3–9 sets)", discountPercent: 7 },
-      { minQty: 10, label: "Hub Bulk (10+ sets)", discountPercent: 12 },
+      { minQty: 1, label: "Single Scale (1–2)", discountPercent: 0 },
+      { minQty: 3, label: "Cluster Order (3–9)", discountPercent: 7 },
+      { minQty: 10, label: "Hub Bulk (10+)", discountPercent: 12 },
     ],
   },
 ];
@@ -676,7 +777,7 @@ export const BUYER_DEMAND_REQUESTS: BuyerDemandRequest[] = [
     id: "req-1",
     buyerName: "Karwan Bazar Fresh Mart",
     buyerRole: "Retailer",
-    cropRequested: "Deshi Country Beans (Sheem) & Cauliflower",
+    cropRequested: "Deshi Country Beans (Sheem)",
     category: "Fresh Produce",
     quantityNeeded: "500 kg",
     targetFarmGateBdt: 46,
@@ -688,7 +789,7 @@ export const BUYER_DEMAND_REQUESTS: BuyerDemandRequest[] = [
     id: "req-2",
     buyerName: "Satmatha Retail Cooperative",
     buyerRole: "Wholesale Co-op",
-    cropRequested: "Deshi Tal Begun & Kacha Morich",
+    cropRequested: "Deshi Tal Begun (Purple Brinjal)",
     category: "Fresh Produce",
     quantityNeeded: "250 kg",
     targetFarmGateBdt: 52,
@@ -715,7 +816,7 @@ export const INITIAL_PILOT_TRANSACTIONS: PilotTransaction[] = [
     id: "PLT-001",
     date: "2026-12-02",
     upazila: "Bogura Sadar",
-    cropOrInput: "Deshi Sheem & Cauliflower (10 × 40 kg baskets · 400 kg)",
+    cropOrInput: "Deshi Sheem (Country Beans · 10 × 40 kg baskets · 400 kg)",
     sellerName: "Shibganj Krishi Cluster",
     buyerName: "Karwan Bazar Fresh Mart",
     grossValueBdt: 18400,
@@ -731,7 +832,7 @@ export const INITIAL_PILOT_TRANSACTIONS: PilotTransaction[] = [
     id: "PLT-002",
     date: "2026-12-04",
     upazila: "Bogura Sadar",
-    cropOrInput: "Deshi Tal Begun (120 kg) + Kacha Morich (40 kg)",
+    cropOrInput: "Deshi Tal Begun (160 kg · Grade A)",
     sellerName: "Bogura Growers Collective",
     buyerName: "Satmatha Retail Cooperative",
     grossValueBdt: 8880,

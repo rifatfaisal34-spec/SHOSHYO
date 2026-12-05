@@ -9,6 +9,7 @@ import {
   FlaskConical,
   Wrench,
   Layers,
+  Leaf,
 } from "lucide-react";
 import type { VisualKind } from "@/lib/marketplace-data";
 import { useMarketplace } from "./MarketplaceProvider";
@@ -31,6 +32,19 @@ const VISUAL_SPECS: Record<
     tintClass: string;
   }
 > = {
+  produce: {
+    en: {
+      code: "FARM HARVEST",
+      footLeft: "Grade A · Scale Checked",
+      footRight: "bKash Pickup",
+    },
+    bn: {
+      code: "খামারের ফসল",
+      footLeft: "এ-গ্রেড · পাল্লায় মাপা",
+      footRight: "পিকআপে বিকাশ",
+    },
+    tintClass: "bg-[#EDF0E6]",
+  },
   seeds: {
     en: {
       code: "CERTIFIED SEED",
@@ -113,6 +127,8 @@ const VISUAL_SPECS: Record<
 
 function renderVisualIcon(kind?: VisualKind) {
   switch (kind) {
+    case "produce":
+      return <Leaf className="h-5 w-5" strokeWidth={1.75} />;
     case "irrigation":
       return <Droplets className="h-5 w-5" strokeWidth={1.75} />;
     case "bioprotect":

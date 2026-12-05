@@ -1098,7 +1098,7 @@ export function PriceAnalysisView() {
 
             <div className="mt-6 flex flex-wrap gap-3 border-t border-zinc-100 pt-4">
               <Link
-                href="/#sell"
+                href="/sell"
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#1B4332] px-4 py-2 text-xs font-medium text-white hover:bg-[#143326]"
               >
                 <span>
