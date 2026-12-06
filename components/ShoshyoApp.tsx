@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Search, ArrowRight } from "lucide-react";
 import {
   BANGLADESH_DIVISIONS,
@@ -444,7 +445,15 @@ export function ShoshyoApp() {
       {/* Quiet Footer Matching the Exact 5 Primary Destinations */}
       <footer className="border-t border-zinc-200 bg-[#FAF9F6]">
         <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-zinc-500 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <Image
+              src="/shoshyo-logo.svg"
+              alt=""
+              width={30}
+              height={30}
+              referrerPolicy="no-referrer"
+              className="h-7 w-7 shrink-0 object-contain"
+            />
             <span className="font-[family-name:var(--font-display)] text-sm font-semibold text-zinc-900">
               {t.brand}
             </span>

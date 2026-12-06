@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ShoppingBasket, Menu, X, Languages } from "lucide-react";
 import { useMarketplace } from "./MarketplaceProvider";
@@ -46,12 +47,21 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-[#FAF9F6]/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-6 py-3.5">
-        {/* Brand Wordmark */}
+        {/* Brand Logo & Wordmark */}
         <Link
           href="/"
-          className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-zinc-900 whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2.5 font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-zinc-900 whitespace-nowrap shrink-0"
         >
-          {t.brand}
+          <Image
+            src="/shoshyo-logo.svg"
+            alt="SHOSHYO"
+            width={42}
+            height={42}
+            priority
+            referrerPolicy="no-referrer"
+            className="h-10 w-10 shrink-0 object-contain"
+          />
+          <span>{t.brand}</span>
         </Link>
 
         {/* Single Clear 5-Item Navigation */}
