@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   Search,
@@ -12,7 +11,6 @@ import {
   Wrench,
   Wheat,
 } from "lucide-react";
-import heroHarvestImg from "@/src/assets/images/bd_hero_vegetable_haat_1796478148977.jpg";
 import {
   HARVEST_CATEGORIES,
   type MarketplaceListing,
@@ -20,6 +18,7 @@ import {
 import { CATEGORY_LABELS, LISTING_BN, UI_TEXT } from "@/lib/i18n";
 import { useMarketplace } from "./MarketplaceProvider";
 import { SiteHeader } from "./SiteHeader";
+import { HeroSlideshow } from "./HeroSlideshow";
 import { ProductCard } from "./ProductCard";
 import { ProductDetailModal } from "./ProductDetailModal";
 import { BasketDrawer } from "./BasketDrawer";
@@ -121,59 +120,48 @@ export function ShoshyoApp() {
       <SiteHeader />
 
       <main id="top">
-        {/* Section 1: Storefront Hero Split */}
-        <section className="border-b border-zinc-200/80">
-          <div className="mx-auto max-w-[1200px] px-6 py-12 lg:py-16">
-            <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-              <div className="flex flex-col justify-center lg:col-span-6">
-                <p className="text-xs font-medium uppercase tracking-widest text-[#1B4332]">
-                  {t.hero.kicker}
-                </p>
-                <h1 className="mt-4 max-w-xl font-[family-name:var(--font-display)] text-[clamp(2.25rem,4vw,3.5rem)] font-semibold leading-[1.12] tracking-tight text-zinc-900 [text-wrap:balance]">
-                  {t.hero.title}
-                </h1>
-                <p className="mt-5 max-w-lg text-base leading-relaxed text-zinc-600">
-                  {t.hero.subtitle}
-                </p>
+        {/* Section 1: Full-Bleed Bangladeshi Farming Background Slideshow Hero */}
+        <HeroSlideshow lang={lang}>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">
+            {t.hero.kicker}
+          </p>
+          <h1 className="mt-4 max-w-2xl font-[family-name:var(--font-display)] text-[clamp(2.25rem,4vw,3.5rem)] font-semibold leading-[1.12] tracking-tight text-white [text-wrap:balance]">
+            {t.hero.title}
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed tracking-[0.01em] text-zinc-100/90">
+            {t.hero.subtitle}
+          </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <a
-                    href="#harvests"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#1B4332] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#143326] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B4332] whitespace-nowrap shrink-0"
-                  >
-                    <span>{t.hero.ctaPrimary}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </a>
-                  <Link
-                    href="/inputs"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-5 py-3 text-sm font-medium text-zinc-800 transition-colors hover:border-[#1B4332] hover:text-[#1B4332] whitespace-nowrap shrink-0"
-                  >
-                    <span>{t.hero.ctaSecondary}</span>
-                  </Link>
-                  <Link
-                    href="/sell"
-                    className="inline-flex min-h-11 items-center px-3 py-3 text-sm font-medium text-zinc-600 underline-offset-4 hover:text-zinc-950 hover:underline whitespace-nowrap shrink-0"
-                  >
-                    {t.nav.sell}
-                  </Link>
-                </div>
-              </div>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href="#harvests"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#FAF9F6] px-5 py-3 text-sm font-semibold text-[#1B4332] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white whitespace-nowrap shrink-0"
+            >
+              <span>{t.hero.ctaPrimary}</span>
+              <ArrowRight className="h-4 w-4" />
+            </a>
+            <Link
+              href="/inputs"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/35 bg-black/25 px-5 py-3 text-sm font-medium text-white backdrop-blur-xs transition-colors hover:border-white/60 hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white whitespace-nowrap shrink-0"
+            >
+              <span>{t.hero.ctaSecondary}</span>
+            </Link>
+            <Link
+              href="/sell"
+              className="inline-flex min-h-11 items-center px-3 py-3 text-sm font-medium text-zinc-100 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white whitespace-nowrap shrink-0"
+            >
+              {t.nav.sell}
+            </Link>
+          </div>
+        </HeroSlideshow>
 
-              <div className="relative min-h-[280px] overflow-hidden rounded-2xl border border-zinc-200 bg-[#ECEAE3] lg:col-span-6 lg:min-h-[420px]">
-                <Image
-                  src={heroHarvestImg}
-                  alt="Bangladeshi farmers sorting brinjal, country beans, cauliflower, and bottle gourds in woven bamboo baskets in rural Bogura"
-                  fill
-                  priority
-                  referrerPolicy="no-referrer"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-
-            {/* Full-width 4-column transparent market summary strip */}
-            <div className="mt-12 grid grid-cols-2 gap-6 border-t border-zinc-200 pt-8 md:grid-cols-4">
+        {/* Full-width 4-column transparent market summary strip */}
+        <section
+          aria-label="Marketplace Summary"
+          className="border-b border-zinc-200/80 bg-[#FAF9F6]"
+        >
+          <div className="mx-auto max-w-[1200px] px-6 py-8">
+            <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
               <div>
                 <div className="font-mono text-2xl font-semibold tabular-nums text-zinc-900">
                   {boguraListingsCount} / 10
