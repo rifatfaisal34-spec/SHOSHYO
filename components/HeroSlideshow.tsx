@@ -20,7 +20,7 @@ const HERO_SLIDES: HeroSlide[] = [
     src: "/assets/aistudio/WF1429688_BGD_20220111_WFP_Sayed-Asif-Mahmud__DSC7634_ed1ae331.jpg",
     objectPosition: "object-[58%_22%]",
     captionEn: "Morning brinjal harvest · Northern Bangladesh",
-    captionBn: "সকালে ক্ষেত থেকে তোলা দেশি বেগুন · উত্তরবঙ্গ",
+    captionBn: "সকালে ক্ষেত থেকে তোলা গোল বেগুন · উত্তরবঙ্গ",
     altEn:
       "Bangladeshi woman farmer holding freshly harvested green brinjals in a field with fellow growers",
     altBn:
@@ -40,7 +40,7 @@ const HERO_SLIDES: HeroSlide[] = [
     src: "/assets/aistudio/mzzhgg_b408a864.jpg",
     objectPosition: "object-[70%_25%]",
     captionEn: "Freshly picked field tomatoes in woven bamboo baskets",
-    captionBn: "বাঁশের ঝুড়িতে ক্ষেতের পাকা দেশি টমেটো",
+    captionBn: "বাঁশের ঝুড়িতে ক্ষেতের টমেটো",
     altEn:
       "Young Bangladeshi farmer carrying a woven bamboo basket of ripe red tomatoes in a trellised field",
     altBn:
@@ -50,7 +50,7 @@ const HERO_SLIDES: HeroSlide[] = [
     src: "/assets/aistudio/MCC-Bangladesh-gourd-farmer_ceae1479.jpg",
     objectPosition: "object-[42%_22%]",
     captionEn: "Pointed gourd cultivation & direct field sorting",
-    captionBn: "ক্ষেতে দেশি পটল চাষ ও সরাসরি বাছাই",
+    captionBn: "ক্ষেতে পটল চাষ ও সরাসরি বাছাই",
     altEn:
       "Bangladeshi farmer holding a woven basket of fresh pointed gourds in a lush green field",
     altBn:
@@ -180,7 +180,7 @@ export function HeroSlideshow({
         {/* Minimal Slideshow Footer Strip */}
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-4 sm:mt-16">
           <div className="flex items-center gap-2.5 text-xs text-zinc-200">
-            <span className="font-mono font-semibold tabular-nums text-white">
+            <span className="font-sans font-semibold tabular-nums text-white">
               {slideNumber} / {slideTotal}
             </span>
             <span aria-hidden="true" className="text-white/40">

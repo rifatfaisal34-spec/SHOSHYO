@@ -87,14 +87,14 @@ export function ProductCard({
         <div className="mt-5 border-t border-zinc-100 pt-4">
           <div className="flex items-baseline justify-between gap-3">
             <div>
-              <span className="font-mono text-base font-semibold tabular-nums text-zinc-900">
+              <span className="text-base font-semibold tabular-nums text-zinc-900">
                 {formatBdt(directPriceBdt)}
               </span>
               <span className="ml-1 text-xs text-zinc-500">
                 / {displayUnit}
               </span>
             </div>
-            <span className="font-mono text-xs tabular-nums text-zinc-500">
+            <span className="text-xs tabular-nums text-zinc-500">
               {savingsPct > 0
                 ? `${savingsPct}${t.belowRetail}`
                 : `${listing.stockQty} ${t.available}`}

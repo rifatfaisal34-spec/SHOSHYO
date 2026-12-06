@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Plus, Check } from "lucide-react";
+import { ArrowRight, Plus, Check } from "lucide-react";
 import {
+  BANGLADESH_DIVISIONS,
   BUYER_DEMAND_REQUESTS,
   INPUT_CATEGORIES,
-  MARKET_RATES,
+  type BangladeshDivision,
   type BuyerDemandRequest,
   type Category,
   type MarketplaceListing,
@@ -16,7 +17,7 @@ import {
 import {
   BUYER_DEMAND_BN,
   CATEGORY_LABELS,
-  MARKET_RATES_BN,
+  DIVISION_LABELS,
   UI_TEXT,
 } from "@/lib/i18n";
 import { useMarketplace } from "./MarketplaceProvider";
@@ -27,12 +28,12 @@ export function SellAndRatesView() {
   const { lang, addListing } = useMarketplace();
   const t = UI_TEXT[lang];
 
-  const [ratesTab, setRatesTab] = useState<"demand" | "rates">("demand");
   const [newTitle, setNewTitle] = useState("");
   const [newCategory, setNewCategory] = useState<Category>("Fresh Produce");
   const [newSellerName, setNewSellerName] = useState("");
   const [newSellerRole, setNewSellerRole] = useState<SellerRole>("Farmer");
-  const [newUpazila, setNewUpazila] = useState("Bogura Sadar");
+  const [newDivision, setNewDivision] = useState<BangladeshDivision>("Dhaka");
+  const [newUpazila, setNewUpazila] = useState("");
   const [newUnit, setNewUnit] = useState("kg");
   const [newFarmGatePrice, setNewFarmGatePrice] = useState("");
   const [newStockQty, setNewStockQty] = useState("");
@@ -52,6 +53,9 @@ export function SellAndRatesView() {
     setNewTitle(req.cropRequested);
     setNewCategory(req.category);
     setNewSellerRole("Farmer");
+    if (req.deliveryUpazila.includes("Jashore")) setNewDivision("Khulna");
+    else if (req.deliveryUpazila.includes("Cumilla")) setNewDivision("Chattogram");
+    else setNewDivision("Dhaka");
     setNewUpazila(req.deliveryUpazila);
     setNewUnit(req.unit);
     setNewFarmGatePrice(String(req.targetFarmGateBdt));
@@ -86,9 +90,7 @@ export function SellAndRatesView() {
     const logisticsFee = Math.max(4, Math.round(parsedPrice * 0.06));
     const retailBenchmark = Math.round(parsedPrice * 1.38);
     const upazilaTrimmed = newUpazila.trim();
-    const regionLabel = upazilaTrimmed.toLowerCase().includes("bogura")
-      ? "Bogura, Rajshahi"
-      : `${upazilaTrimmed} Corridor`;
+    const regionLabel = `${upazilaTrimmed}, ${newDivision}`;
 
     const visualMap: Partial<Record<Category, MarketplaceListing["visualKind"]>> =
       {
@@ -100,19 +102,13 @@ export function SellAndRatesView() {
         "Farming Equipment": "equipment",
       };
 
-    const targetTabMap: Partial<Record<Category, string>> = {
-      "Seeds & Seedlings": "/inputs?tab=seeds",
-      "Pesticides & Crop Protection": "/inputs?tab=pesticides",
-      "Fertilizers & Soil Nutrition": "/inputs?tab=fertilizers",
-      "Farming Equipment": "/inputs?tab=equipment",
-    };
-
     const created: MarketplaceListing = {
       id: `lot-custom-${Date.now()}`,
       title: newTitle.trim(),
       category: newCategory,
       sellerName: newSellerName.trim(),
       sellerRole: newSellerRole,
+      division: newDivision,
       originRegion: regionLabel,
       upazila: upazilaTrimmed,
       unit: newUnit.trim() || "kg",
@@ -133,7 +129,7 @@ export function SellAndRatesView() {
     };
 
     addListing(created);
-    setPublishedTargetHref(targetTabMap[newCategory] || "/#harvests");
+    setPublishedTargetHref("/#marketplace");
     setNewTitle("");
     setNewSellerName("");
     setNewFarmGatePrice("");
@@ -151,16 +147,7 @@ export function SellAndRatesView() {
 
       <main className="mx-auto max-w-[1200px] px-6 py-10 lg:py-14">
         <div className="border-b border-zinc-200 pb-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>
-              {lang === "bn" ? "হোম ও ফসলের বাজারে ফিরুন" : "Back to Farmer Harvests"}
-            </span>
-          </Link>
-          <h1 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
+          <h1 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
             {t.ratesAndSell.sellTitle}
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-zinc-600">
@@ -169,50 +156,18 @@ export function SellAndRatesView() {
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Left: Open Buyer Demand & Market Benchmark Tab Switcher */}
+          {/* Left: Open Buyer Demand */}
           <div className="lg:col-span-7">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-              <div>
-                <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold tracking-tight text-zinc-900">
-                  {ratesTab === "demand"
-                    ? t.ratesAndSell.demandTitle
-                    : t.ratesAndSell.ratesTitle}
-                </h2>
-                <p className="mt-1 text-sm text-zinc-600">
-                  {ratesTab === "demand"
-                    ? t.ratesAndSell.demandSub
-                    : t.ratesAndSell.ratesSub}
-                </p>
-              </div>
-
-              <div className="flex items-center gap-1 self-start rounded-lg border border-zinc-200 bg-white p-1 sm:self-auto">
-                <button
-                  type="button"
-                  onClick={() => setRatesTab("demand")}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    ratesTab === "demand"
-                      ? "bg-[#1B4332] text-white"
-                      : "text-zinc-600 hover:text-zinc-900"
-                  }`}
-                >
-                  {t.ratesAndSell.tabDemand} ({BUYER_DEMAND_REQUESTS.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRatesTab("rates")}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    ratesTab === "rates"
-                      ? "bg-[#1B4332] text-white"
-                      : "text-zinc-600 hover:text-zinc-900"
-                  }`}
-                >
-                  {t.ratesAndSell.tabRates}
-                </button>
-              </div>
+            <div>
+              <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold tracking-tight text-zinc-900">
+                {t.ratesAndSell.demandTitle}
+              </h2>
+              <p className="mt-1 text-sm text-zinc-600">
+                {t.ratesAndSell.demandSub}
+              </p>
             </div>
 
-            {ratesTab === "demand" ? (
-              <div className="mt-6 space-y-3">
+            <div className="mt-6 space-y-3">
                 {BUYER_DEMAND_REQUESTS.map((req) => {
                   const bnReq =
                     lang === "bn" ? BUYER_DEMAND_BN[req.id] : undefined;
@@ -232,7 +187,7 @@ export function SellAndRatesView() {
                         <div className="mt-1 text-base font-semibold text-zinc-900">
                           {bnReq ? bnReq.cropRequested : req.cropRequested}
                         </div>
-                        <div className="mt-1 font-mono text-xs tabular-nums text-zinc-600">
+                        <div className="mt-1 text-xs tabular-nums text-zinc-600">
                           {bnReq ? bnReq.quantityNeeded : req.quantityNeeded} ·{" "}
                           <span className="font-semibold text-[#1B4332]">
                             {formatBdt(req.targetFarmGateBdt)} /{" "}
@@ -251,78 +206,7 @@ export function SellAndRatesView() {
                     </div>
                   );
                 })}
-              </div>
-            ) : (
-              <div className="mt-6 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-                <table className="w-full border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-zinc-200 bg-[#FAF9F6] text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                      <th className="px-4 py-3">
-                        {t.ratesAndSell.colCommodity}
-                      </th>
-                      <th className="px-4 py-3 text-right">
-                        {t.ratesAndSell.colFarmGate}
-                      </th>
-                      <th className="px-4 py-3 text-right">
-                        {t.ratesAndSell.colWholesale}
-                      </th>
-                      <th className="px-4 py-3 text-right">
-                        {t.ratesAndSell.colRetail}
-                      </th>
-                      <th className="px-4 py-3">{t.ratesAndSell.colSupply}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-100">
-                    {MARKET_RATES.map((row) => {
-                      const bnRow =
-                        lang === "bn" ? MARKET_RATES_BN[row.id] : undefined;
-                      return (
-                        <tr key={row.id} className="hover:bg-[#FAF9F6]/70">
-                          <td className="px-4 py-3.5">
-                            <div className="font-medium text-zinc-900">
-                              {bnRow ? bnRow.commodity : row.commodity}
-                            </div>
-                            <div className="text-xs text-zinc-500">
-                              {bnRow ? bnRow.grade : row.grade} ·{" "}
-                              {bnRow ? bnRow.origin : row.origin} ·{" "}
-                              {lang === "bn"
-                                ? `প্রতি ${bnRow ? bnRow.unit : row.unit}`
-                                : `per ${row.unit}`}
-                            </div>
-                          </td>
-                          <td className="px-4 py-3.5 text-right font-mono text-xs font-semibold tabular-nums text-[#1B4332]">
-                            {formatBdt(row.farmGateBdt)}
-                          </td>
-                          <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-zinc-800">
-                            {formatBdt(row.wholesaleBdt)}
-                          </td>
-                          <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-zinc-500">
-                            {formatBdt(row.retailBdt)}
-                          </td>
-                          <td className="px-4 py-3.5 text-xs text-zinc-600">
-                            {bnRow ? bnRow.supplyState : row.supplyState}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-                <div className="flex items-center justify-between border-t border-zinc-200 bg-[#FAF9F6] px-4 py-3 text-xs">
-                  <span className="text-zinc-500">
-                    {lang === "bn"
-                      ? "যশোর–ঢাকা, ডিএএম ও বিবিএস সম্পূর্ণ ১৩-কলাম বিশ্লেষণ দেখুন"
-                      : "Explore Jashore–Dhaka, DAM, & BBS 13-column analysis"}
-                  </span>
-                  <Link
-                    href="/prices"
-                    className="inline-flex items-center gap-1 font-semibold text-[#1B4332] hover:underline whitespace-nowrap"
-                  >
-                    <span>{t.nav.prices}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            )}
+            </div>
           </div>
 
           {/* Right: Publish Form */}
@@ -333,8 +217,8 @@ export function SellAndRatesView() {
               </h2>
               <p className="mt-1 text-xs text-zinc-500">
                 {lang === "bn"
-                  ? "একটি লটে একটিই একক পণ্য যুক্ত করুন—পিকআপের সময় ডিজিটাল পাল্লায় মেপে বিকাশে পেমেন্ট।"
-                  : "List one distinct product per lot—verified on digital scale at pickup with instant bKash settlement."}
+                  ? "একটি লটে একটিই একক পণ্য যুক্ত করুন। পিকআপের সময় ডিজিটাল পাল্লায় মেপে বিকাশে পেমেন্ট করা হবে।"
+                  : "List one distinct product per lot, verified on digital scale at pickup with instant bKash settlement."}
               </p>
 
               <form onSubmit={handlePublishListing} className="mt-5 space-y-3.5">
@@ -434,22 +318,45 @@ export function SellAndRatesView() {
                   </div>
                 </div>
 
+                <div>
+                  <label
+                    htmlFor="lot-seller"
+                    className="block text-xs font-medium text-zinc-700"
+                  >
+                    {t.ratesAndSell.sellerNameLabel}
+                  </label>
+                  <input
+                    id="lot-seller"
+                    type="text"
+                    value={newSellerName}
+                    onChange={(e) => setNewSellerName(e.target.value)}
+                    placeholder={t.ratesAndSell.sellerNamePlaceholder}
+                    className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label
-                      htmlFor="lot-seller"
+                      htmlFor="lot-division"
                       className="block text-xs font-medium text-zinc-700"
                     >
-                      {t.ratesAndSell.sellerNameLabel}
+                      {t.ratesAndSell.divisionLabel}
                     </label>
-                    <input
-                      id="lot-seller"
-                      type="text"
-                      value={newSellerName}
-                      onChange={(e) => setNewSellerName(e.target.value)}
-                      placeholder={t.ratesAndSell.sellerNamePlaceholder}
-                      className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:bg-white focus:outline-none"
-                    />
+                    <select
+                      id="lot-division"
+                      value={newDivision}
+                      onChange={(e) =>
+                        setNewDivision(e.target.value as BangladeshDivision)
+                      }
+                      className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
+                    >
+                      {BANGLADESH_DIVISIONS.map((div) => (
+                        <option key={div} value={div}>
+                          {DIVISION_LABELS[div][lang]}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <div>
@@ -464,8 +371,12 @@ export function SellAndRatesView() {
                       type="text"
                       value={newUpazila}
                       onChange={(e) => setNewUpazila(e.target.value)}
-                      placeholder="Bogura Sadar"
-                      className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
+                      placeholder={
+                        lang === "bn"
+                          ? "যেমন: সাভার, যশোর সদর, চান্দিনা"
+                          : "e.g. Savar, Jashore Sadar, Chandina"
+                      }
+                      className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
@@ -502,7 +413,7 @@ export function SellAndRatesView() {
                       value={newFarmGatePrice}
                       onChange={(e) => setNewFarmGatePrice(e.target.value)}
                       placeholder="55"
-                      className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
+                      className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                     />
                   </div>
 
@@ -520,7 +431,7 @@ export function SellAndRatesView() {
                       value={newStockQty}
                       onChange={(e) => setNewStockQty(e.target.value)}
                       placeholder="200"
-                      className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
+                      className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>

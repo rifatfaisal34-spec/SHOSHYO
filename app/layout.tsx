@@ -7,18 +7,15 @@ import "@fontsource/noto-sans-bengali/400.css";
 import "@fontsource/noto-sans-bengali/500.css";
 import "@fontsource/noto-sans-bengali/600.css";
 import "@fontsource/noto-sans-bengali/700.css";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
-import "@fontsource/ibm-plex-mono/600.css";
 import { MarketplaceProvider } from "@/components/MarketplaceProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "SHOSHYO — Digital Agricultural Marketplace",
+  title: "SHOSHYO | Digital Agricultural Marketplace",
   description:
     "SHOSHYO is a digital agricultural marketplace connecting farmers, suppliers, retailers, and consumers in Bangladesh with transparent pricing, direct connections, and better market access.",
   openGraph: {
-    title: "SHOSHYO — Digital Agricultural Marketplace",
+    title: "SHOSHYO | Digital Agricultural Marketplace",
     description:
       "Buy and sell farming inputs and fresh Bangladeshi produce with transparent pricing, direct connections, and bKash pickup settlement.",
     type: "website",

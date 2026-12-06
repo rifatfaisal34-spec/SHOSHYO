@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
-import { ArrowLeft, Check, MapPin, Sprout, ShoppingBasket } from "lucide-react";
+import { Check, MapPin, Sprout, ShoppingBasket } from "lucide-react";
 import {
   CROP_ADVISORY_GUIDES,
   SHOSHYO_HUBS,
+  type BangladeshDivision,
   formatBdt,
 } from "@/lib/marketplace-data";
-import { ADVISORY_GUIDE_BN, HUB_BN, UI_TEXT } from "@/lib/i18n";
+import { ADVISORY_GUIDE_BN, DIVISION_LABELS, HUB_BN, UI_TEXT } from "@/lib/i18n";
 import { useMarketplace } from "./MarketplaceProvider";
 import { SiteHeader } from "./SiteHeader";
 import { BasketDrawer } from "./BasketDrawer";
@@ -22,7 +22,9 @@ export function AdvisoryAndHubsView() {
   );
   const [acres, setAcres] = useState(1.0);
   const [harvestOffsetPct, setHarvestOffsetPct] = useState(50);
-  const [hubDistrictFilter, setHubDistrictFilter] = useState("All");
+  const [hubDivisionFilter, setHubDivisionFilter] = useState<
+    "All" | BangladeshDivision
+  >("All");
   const [bundleNotice, setBundleNotice] = useState<string | null>(null);
 
   const activeGuide =
@@ -76,9 +78,9 @@ export function AdvisoryAndHubsView() {
   }, [activeGuide, acres, harvestOffsetPct, listings]);
 
   const filteredHubs = useMemo(() => {
-    if (hubDistrictFilter === "All") return SHOSHYO_HUBS;
-    return SHOSHYO_HUBS.filter((h) => h.district === hubDistrictFilter);
-  }, [hubDistrictFilter]);
+    if (hubDivisionFilter === "All") return SHOSHYO_HUBS;
+    return SHOSHYO_HUBS.filter((h) => h.division === hubDivisionFilter);
+  }, [hubDivisionFilter]);
 
   const handleOrderRecommendedBundle = () => {
     const compostListing = listings.find((l) => l.id === "lot-compost-04");
@@ -113,14 +115,7 @@ export function AdvisoryAndHubsView() {
 
       <main className="mx-auto max-w-[1200px] px-6 py-10 lg:py-14">
         <div className="border-b border-zinc-200 pb-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{t.back}</span>
-          </Link>
-          <h1 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-zinc-900 [text-wrap:balance]">
+          <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-zinc-900 [text-wrap:balance]">
             {t.title}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-600">
@@ -171,7 +166,7 @@ export function AdvisoryAndHubsView() {
                     ? ADVISORY_GUIDE_BN[activeGuide.id].cropName
                     : activeGuide.cropName}
                 </h2>
-                <span className="font-mono text-xs text-zinc-500">
+                <span className="text-xs text-zinc-500">
                   {lang === "bn" && ADVISORY_GUIDE_BN[activeGuide.id]
                     ? `${ADVISORY_GUIDE_BN[activeGuide.id].seasonWindow} · ${ADVISORY_GUIDE_BN[activeGuide.id].soilType}`
                     : `${activeGuide.seasonWindow} · ${activeGuide.soilType}`}
@@ -184,7 +179,7 @@ export function AdvisoryAndHubsView() {
                   className="flex items-center justify-between text-xs font-medium text-zinc-700"
                 >
                   <span>{t.plotSize}</span>
-                  <span className="font-mono tabular-nums text-zinc-900">
+                  <span className="tabular-nums text-zinc-900">
                     {acres.toFixed(2)}{" "}
                     {lang === "bn" ? "একর" : "Acres"} ({Math.round(acres * 100)}{" "}
                     {lang === "bn" ? "শতাংশ" : "Decimals"})
@@ -205,7 +200,7 @@ export function AdvisoryAndHubsView() {
               <div className="mt-6 grid grid-cols-2 gap-4 border-y border-zinc-200 py-5 sm:grid-cols-4">
                 <div>
                   <div className="text-xs text-zinc-500">{t.seedRequired}</div>
-                  <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-zinc-900">
+                  <div className="mt-1 text-lg font-semibold tabular-nums text-zinc-900">
                     {calculations.seedKg > 0
                       ? `${calculations.seedKg} kg`
                       : lang === "bn"
@@ -215,16 +210,16 @@ export function AdvisoryAndHubsView() {
                 </div>
                 <div>
                   <div className="text-xs text-zinc-500">{t.vermicompost}</div>
-                  <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-zinc-900">
+                  <div className="mt-1 text-lg font-semibold tabular-nums text-zinc-900">
                     {calculations.compostBags} {lang === "bn" ? "ব্যাগ" : "bags"}
                   </div>
-                  <div className="font-mono text-[11px] tabular-nums text-zinc-500">
+                  <div className="text-[11px] tabular-nums text-zinc-500">
                     ({calculations.compostBags * 5} kg)
                   </div>
                 </div>
                 <div>
                   <div className="text-xs text-zinc-500">{t.pheromone}</div>
-                  <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-zinc-900">
+                  <div className="mt-1 text-lg font-semibold tabular-nums text-zinc-900">
                     {calculations.pheromonePacks}{" "}
                     {lang === "bn"
                       ? "প্যাক"
@@ -233,10 +228,10 @@ export function AdvisoryAndHubsView() {
                 </div>
                 <div>
                   <div className="text-xs text-zinc-500">{t.estHarvest}</div>
-                  <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#1B4332]">
+                  <div className="mt-1 text-lg font-semibold tabular-nums text-[#1B4332]">
                     {formatBdt(calculations.projectedGrossBdt)}
                   </div>
-                  <div className="font-mono text-[11px] tabular-nums text-zinc-500">
+                  <div className="text-[11px] tabular-nums text-zinc-500">
                     ~{calculations.expectedYieldKg.toLocaleString("en-US")} kg
                   </div>
                 </div>
@@ -293,7 +288,7 @@ export function AdvisoryAndHubsView() {
                   className="flex items-center justify-between text-xs font-medium text-zinc-700"
                 >
                   <span>{t.offsetLabel}</span>
-                  <span className="font-mono tabular-nums text-[#1B4332]">
+                  <span className="tabular-nums text-[#1B4332]">
                     {harvestOffsetPct}%
                   </span>
                 </label>
@@ -312,19 +307,19 @@ export function AdvisoryAndHubsView() {
               <dl className="mt-5 space-y-2.5 border-t border-zinc-200 pt-4 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-zinc-600">{t.totalInputCost}</dt>
-                  <dd className="font-mono font-semibold tabular-nums text-zinc-900">
+                  <dd className="font-semibold tabular-nums text-zinc-900">
                     {formatBdt(calculations.estInputCostBdt)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-zinc-600">{t.upfrontDue}</dt>
-                  <dd className="font-mono tabular-nums text-zinc-900">
+                  <dd className="tabular-nums text-zinc-900">
                     {formatBdt(calculations.upfrontCashBdt)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-zinc-600">{t.offsetDue}</dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#1B4332]">
+                  <dd className="font-semibold tabular-nums text-[#1B4332]">
                     {formatBdt(calculations.deferredToHarvestBdt)}
                   </dd>
                 </div>
@@ -359,19 +354,35 @@ export function AdvisoryAndHubsView() {
               <p className="mt-1 text-sm text-zinc-600">{t.hubsSub}</p>
             </div>
 
-            <div className="flex items-center gap-1 self-start rounded-lg bg-[#F0EEE8] p-1 sm:self-auto">
-              {["All", "Bogura", "Dinajpur"].map((dist) => (
+            <div className="flex flex-wrap items-center gap-1 self-start rounded-lg bg-[#F0EEE8] p-1 sm:self-auto">
+              {(
+                [
+                  "All",
+                  "Dhaka",
+                  "Khulna",
+                  "Chattogram",
+                  "Rajshahi",
+                  "Sylhet",
+                  "Rangpur",
+                ] as const
+              ).map((div) => (
                 <button
-                  key={dist}
+                  key={div}
                   type="button"
-                  onClick={() => setHubDistrictFilter(dist)}
+                  onClick={() => setHubDivisionFilter(div)}
                   className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                    hubDistrictFilter === dist
+                    hubDivisionFilter === div
                       ? "bg-white text-zinc-900 shadow-xs"
                       : "text-zinc-600 hover:text-zinc-900"
                   }`}
                 >
-                  {dist === "All" && lang === "bn" ? "সব জেলা" : dist}
+                  {div === "All"
+                    ? lang === "bn"
+                      ? "সব বিভাগ"
+                      : "All Hubs"
+                    : lang === "bn"
+                      ? DIVISION_LABELS[div].bn.replace(" বিভাগ", "")
+                      : div}
                 </button>
               ))}
             </div>
@@ -402,7 +413,7 @@ export function AdvisoryAndHubsView() {
                     <p className="mt-1 text-xs text-zinc-600">
                       {lang === "bn" && bnHub ? bnHub.address : hub.address}
                     </p>
-                    <p className="mt-1 font-mono text-xs text-zinc-500">
+                    <p className="mt-1 text-xs text-zinc-500">
                       {lang === "bn" && bnHub
                         ? bnHub.operatingHours
                         : hub.operatingHours}
@@ -420,7 +431,7 @@ export function AdvisoryAndHubsView() {
 
                   <div className="mt-5 flex items-center justify-between border-t border-zinc-100 pt-4 text-xs text-zinc-500">
                     <span>{hub.coordinator}</span>
-                    <span className="font-mono tabular-nums text-zinc-900">
+                    <span className="tabular-nums text-zinc-900">
                       {hub.activeFarmersConnected}{" "}
                       {lang === "bn" ? "জন কৃষক" : "farmers"}
                     </span>

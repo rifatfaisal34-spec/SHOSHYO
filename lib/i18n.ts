@@ -1,4 +1,21 @@
+import type { BangladeshDivision } from "./marketplace-data";
+
 export type Language = "en" | "bn";
+
+export const DIVISION_LABELS: Record<
+  BangladeshDivision | "All",
+  { en: string; bn: string }
+> = {
+  All: { en: "All Bangladesh (8 Divisions)", bn: "সারা বাংলাদেশ (৮ বিভাগ)" },
+  Dhaka: { en: "Dhaka Division", bn: "ঢাকা বিভাগ" },
+  Chattogram: { en: "Chattogram Division", bn: "চট্টগ্রাম বিভাগ" },
+  Rajshahi: { en: "Rajshahi Division", bn: "রাজশাহী বিভাগ" },
+  Khulna: { en: "Khulna Division", bn: "খুলনা বিভাগ" },
+  Rangpur: { en: "Rangpur Division", bn: "রংপুর বিভাগ" },
+  Sylhet: { en: "Sylhet Division", bn: "সিলেট বিভাগ" },
+  Barishal: { en: "Barishal Division", bn: "বরিশাল বিভাগ" },
+  Mymensingh: { en: "Mymensingh Division", bn: "ময়মনসিংহ বিভাগ" },
+};
 
 export const CATEGORY_LABELS: Record<string, { en: string; bn: string }> = {
   All: { en: "All", bn: "সব" },
@@ -30,67 +47,109 @@ export const LISTING_BN: Record<
   { title: string; unit: string; gradeLabel: string; description: string }
 > = {
   "lot-brinjal-01": {
-    title: "বগুড়ার দেশি তাল বেগুন",
+    title: "গোল বেগুন",
     unit: "কেজি",
     gradeLabel: "এ-গ্রেড · পোকামুক্ত",
     description:
-      "সকালে ক্ষেত থেকে তোলা টাটকা কালো-বেগুনি তাল বেগুন। খামারে ডিজিটাল পাল্লায় মেপে বাঁশের ঝুড়িতে সাজানো, পিকআপের সময়ই বিকাশে দাম পরিশোধ।",
+      "জামালপুরের চরাঞ্চল থেকে সকালে তোলা গোল বেগুন। খামারে ডিজিটাল পাল্লায় মেপে বাঁশের ঝুড়িতে সাজানো, পিকআপের সময়ই বিকাশে দাম পরিশোধ।",
   },
   "lot-sheem-02": {
-    title: "শীতের দেশি শিম (৪০ কেজি ঝুড়ি)",
+    title: "শিম",
     unit: "৪০ কেজি ঝুড়ি",
-    gradeLabel: "এ-গ্রেড · টাটকা",
+    gradeLabel: "এ-গ্রেড · বাছাইকৃত",
     description:
-      "সাতমাইল–বারিনগর ও বগুড়ার মাঠ থেকে বাছাই করা কচি দেশি শিম। মাঝখানের আড়তের বাড়তি খরচ ছাড়াই সরাসরি খামার থেকে দোকানে।",
+      "সাতমাইল–বারিনগর মাঠ থেকে বাছাই করা শিম। মাঝখানের আড়তের বাড়তি খরচ ছাড়াই সরাসরি খামার থেকে দোকানে।",
   },
   "lot-phulkopi-16": {
-    title: "শীতের টাটকা ফুলকপি",
+    title: "ফুলকপি",
     unit: "প্রতি পিস",
     gradeLabel: "এ-গ্রেড · আঁটসাঁট ফুল",
     description:
-      "সকালে ক্ষেত থেকে কাটা সাদা আঁটসাঁট ফুলকপি। পাতাসহ বাছাই করে সরাসরি খামার-দরে সরবরাহ।",
+      "সিঙ্গাইরের ক্ষেত থেকে সকালে কাটা ফুলকপি। পাতাসহ বাছাই করে সরাসরি খামার-দরে সরবরাহ।",
   },
   "lot-chilli-tomato-03": {
-    title: "বগুড়ার ঝাল কাঁচা মরিচ",
+    title: "কাঁচা মরিচ",
     unit: "কেজি",
     gradeLabel: "এ-গ্রেড · ওজন যাচাইকৃত",
     description:
-      "সকাল ৮টার আগে তোলা টাটকা ঝাল কাঁচা মরিচ। কোনো ঢলতা বা বাড়তি ওজন কাটা ছাড়াই সরাসরি খামারের দরে।",
+      "সকাল ৮টার আগে তোলা কাঁচা মরিচ। কোনো ঢলতা বা বাড়তি ওজন কাটা ছাড়াই সরাসরি খামারের দরে।",
   },
   "lot-tomato-17": {
-    title: "বগুড়ার দেশি লাল টমেটো",
+    title: "টমেটো",
     unit: "কেজি",
     gradeLabel: "এ-গ্রেড · থেঁতলানোমুক্ত",
     description:
-      "শক্ত ও পাকা দেশি মাঠের টমেটো। নিচের টমেটো যাতে থেঁতলে না যায় সেজন্য অগভীর ক্রেটে সাজিয়ে সরাসরি ডেলিভারি।",
+      "কুমিল্লার মাঠ থেকে তোলা টমেটো। নিচের টমেটো যাতে থেঁতলে না যায় সেজন্য অগভীর ক্রেটে সাজিয়ে সরাসরি ডেলিভারি।",
   },
   "lot-potato-potol-04": {
-    title: "নতুন আলু (৫০ কেজি চটের বস্তা)",
+    title: "আলু",
     unit: "৫০ কেজি বস্তা",
     gradeLabel: "এ-গ্রেড · সদ্য তোলা",
     description:
-      "মাটি থেকে সদ্য তোলা পাতলা খোসার নতুন আলু। কোল্ড স্টোরেজের ঝামেলা ছাড়াই চটের বস্তায় সরাসরি ডেলিভারি।",
+      "মুন্সিগঞ্জের ক্ষেত থেকে তোলা আলু। কোল্ড স্টোরেজের ঝামেলা ছাড়াই চটের বস্তায় সরাসরি ডেলিভারি।",
   },
   "lot-potol-18": {
-    title: "যশোরের ডোরাকাটা দেশি পটল",
+    title: "পটল",
     unit: "কেজি",
-    gradeLabel: "এ-গ্রেড · কচি ও টাটকা",
+    gradeLabel: "এ-গ্রেড · বাছাইকৃত",
     description:
-      "সাতমাইল করিডোরের ক্ষেত থেকে তোলা গাঢ় সবুজ ডোরাকাটা কচি পটল—সহজে নরম হয় না।",
+      "ঈশ্বরদী চরাঞ্চলের ক্ষেত থেকে তোলা পটল, সরাসরি পিকআপের জন্য ঝুড়িতে সাজানো।",
   },
   "lot-lau-19": {
-    title: "ক্ষেতের কচি লাউ",
+    title: "লাউ",
     unit: "প্রতি পিস",
     gradeLabel: "এ-গ্রেড · প্রায় ১.৫ কেজি",
     description:
-      "সকালে মাচা থেকে কাটা নরম ও কচি লাউ—কোনো বাড়তি আড়ত খরচ ছাড়াই সরাসরি খামার থেকে।",
+      "শ্রীমঙ্গলের মাচা থেকে সকালে কাটা লাউ, কোনো বাড়তি আড়ত খরচ ছাড়াই সরাসরি খামার থেকে।",
+  },
+  "lot-onion-20": {
+    title: "পেঁয়াজ",
+    unit: "৫০ কেজি বস্তা",
+    gradeLabel: "এ-গ্রেড · শুকনো ও বাছাইকৃত",
+    description:
+      "সুজানগরের খামার থেকে সরাসরি বাছাই করা পেঁয়াজ, হাওয়া চলাচলযোগ্য বস্তায় পিকআপের জন্য প্রস্তুত।",
+  },
+  "lot-pumpkin-21": {
+    title: "মিষ্টি কুমড়া",
+    unit: "প্রতি পিস",
+    gradeLabel: "এ-গ্রেড · প্রায় ৩ কেজি",
+    description:
+      "বাকেরগঞ্জের চরাঞ্চল থেকে তোলা মিষ্টি কুমড়া, সরাসরি খামার-দরে ক্রেতাদের জন্য।",
+  },
+  "lot-bittergourd-22": {
+    title: "করলা",
+    unit: "কেজি",
+    gradeLabel: "এ-গ্রেড · সকালে তোলা",
+    description:
+      "শিবপুরের ক্ষেত থেকে সকালে তোলা করলা, বাছাই করে হাওয়া চলাচলযোগ্য ক্রেটে প্যাক করা।",
+  },
+  "lot-kakrol-23": {
+    title: "কাঁকরোল",
+    unit: "কেজি",
+    gradeLabel: "এ-গ্রেড · সরাসরি সংগ্রহ",
+    description:
+      "বিজয়নগর থেকে তোলা কাঁকরোল, ঢাকা–চট্টগ্রাম রুটে দ্রুত পরিবহনের জন্য অগভীর ক্রেটে সাজানো।",
+  },
+  "lot-capsicum-24": {
+    title: "ক্যাপসিকাম",
+    unit: "কেজি",
+    gradeLabel: "এ-গ্রেড · শেড-নেট চাষ",
+    description:
+      "কাপাসিয়ার শেড-নেট বাগান থেকে তোলা ক্যাপসিকাম, ক্রেটে যত্নসহকারে সাজানো।",
+  },
+  "lot-lemon-25": {
+    title: "লেবু",
+    unit: "১০০ পিস",
+    gradeLabel: "এ-গ্রেড · বাগান গণনা",
+    description:
+      "শ্রীমঙ্গলের বাগান থেকে তোলা লেবু, শস্য কেন্দ্রে গুনে ঝুড়িতে সাজানো।",
   },
   "lot-rice-02": {
-    title: "দিনাজপুরের সুগন্ধি সরু সোনালী চাল",
+    title: "সুগন্ধি সরু কাটারিভোগ সোনালী চাল",
     unit: "২৫ কেজি বস্তা",
     gradeLabel: "এ-গ্রেড · ১২.৫% আর্দ্রতা",
     description:
-      "সরাসরি দিনাজপুরের মিল থেকে ছাঁটা সরু চাল। ১৩% এর নিচে আর্দ্রতা মেপে ২৫ কেজির চটের বস্তায় সিল করা।",
+      "সরাসরি মিল থেকে ছাঁটা সুগন্ধি সরু চাল। ১৩% এর নিচে আর্দ্রতা মেপে ২৫ কেজির চটের বস্তায় সিল করা।",
   },
   "lot-seeds-03": {
     title: "উচ্চফলনশীল হাইব্রিড ভুট্টা বীজ",
@@ -104,7 +163,7 @@ export const LISTING_BN: Record<
     unit: "৫ কেজি ব্যাগ",
     gradeLabel: "পুষ্টিমান পরীক্ষিত",
     description:
-      "মিহি ছাঁকা খাঁটি কেঁচো সার—মাটির রস ধরে রাখে এবং সবজি ও ফল গাছের শিকড় মজবুত করে।",
+      "মিহি ছাঁকা খাঁটি কেঁচো সার, যা মাটির রস ধরে রাখে এবং সবজি ও ফল গাছের শিকড় মজবুত করে।",
   },
   "lot-mango-05": {
     title: "গাছে পাকা হিমসাগর আম",
@@ -118,7 +177,7 @@ export const LISTING_BN: Record<
     unit: "সম্পূর্ণ সেট",
     gradeLabel: "টেকসই ১৬ মিমি পাইপ",
     description:
-      "কম খরচে সবজি ক্ষেতে ফোঁটায় ফোঁটায় পানি দেওয়ার সম্পূর্ণ সেট—ফিল্টার, পাইপ ও ভাল্বসহ।",
+      "কম খরচে সবজি ক্ষেতে ফোঁটায় ফোঁটায় পানি দেওয়ার সম্পূর্ণ সেট (ফিল্টার, পাইপ ও ভাল্বসহ)।",
   },
   "lot-pheromone-07": {
     title: "ফলের মাছি পোকার ফেরোমন ফাঁদ (১০টি)",
@@ -139,21 +198,21 @@ export const LISTING_BN: Record<
     unit: "১০০ গ্রাম টিন",
     gradeLabel: "বারি হাইব্রিড · ঢলে পড়া রোধী",
     description:
-      "বগুড়া ও রাজশাহীর দোআঁশ মাটির উপযোগী ব্যাকটেরিয়াজনিত ঢলে পড়া রোগ-সহনশীল বেগুনের বীজ।",
+      "দেশের বিভিন্ন অঞ্চলের দোআঁশ মাটির উপযোগী ব্যাকটেরিয়াজনিত ঢলে পড়া রোগ-সহনশীল বেগুনের বীজ।",
   },
   "lot-pest-neem-10": {
     title: "খাঁটি নিম তেল জৈব বালাইনাশক (অ্যাজাডাইরেকটিন)",
     unit: "১ লিটার বোতল",
     gradeLabel: "১৫০০ পিপিএম · কৃষি বিভাগ অনুমোদিত",
     description:
-      "বেগুন, শিম ও মরিচের সাদামাছি, জাবপোকা ও মাকড় দমনে কার্যকর—বিষাক্ত অবশিষ্টাংশ ছাড়াই ফসল সুরক্ষা।",
+      "বেগুন, শিম ও মরিচের সাদামাছি, জাবপোকা ও মাকড় দমনে কার্যকর এবং বিষাক্ত অবশিষ্টাংশ ছাড়াই ফসল সুরক্ষা দেয়।",
   },
   "lot-pest-blight-11": {
     title: "কপার অক্সিক্লোরাইড ৫০ ডব্লিউপি ছত্রাকনাশক",
     unit: "৫০০ গ্রাম প্যাকেট",
     gradeLabel: "৫০% ডব্লিউপি · কুয়াশা সুরক্ষা",
     description:
-      "শীতের কুয়াশায় নতুন আলু ও টমেটোর মড়ক বা নাবি ধসা এবং পাতার দাগ রোগ ঠেকাতে ছত্রাকনাশক পাউডার।",
+      "শীতের কুয়াশায় আলু ও টমেটোর মড়ক বা নাবি ধসা এবং পাতার দাগ রোগ ঠেকাতে ছত্রাকনাশক পাউডার।",
   },
   "lot-fert-micro-12": {
     title: "চিলেটেড জিংক (Zn) অনুখাদ্য সার",
@@ -174,7 +233,7 @@ export const LISTING_BN: Record<
     unit: "সম্পূর্ণ মেশিন",
     gradeLabel: "১২ ভোল্ট · ৪টি পিতলের নজেল",
     description:
-      "এক চার্জে ১২ ট্যাংক স্প্রে করার সুবিধাযুক্ত মজবুত পিঠে নেওয়া স্প্রেয়ার—সময় ও শ্রম বাঁচায়।",
+      "এক চার্জে ১২ ট্যাংক স্প্রে করার সুবিধাযুক্ত মজবুত পিঠে নেওয়া স্প্রেয়ার, যা সময় ও শ্রম বাঁচায়।",
   },
   "lot-equip-scale-15": {
     title: "১০০ কেজি ডিজিটাল ঝুলন্ত পাল্লা",
@@ -190,44 +249,44 @@ export const MARKET_RATES_BN: Record<
   { commodity: string; grade: string; origin: string; unit: string; supplyState: string }
 > = {
   "rate-1": {
-    commodity: "দেশি শিম (শীতকালীন)",
+    commodity: "শিম",
     grade: "এ-গ্রেড",
-    origin: "যশোর",
+    origin: "যশোর / কুমিল্লা",
     unit: "কেজি",
     supplyState: "মৌসুমি",
   },
   "rate-2": {
-    commodity: "দেশি তাল বেগুন",
-    grade: "এ-গ্রেড · তাজা",
-    origin: "বগুড়া / যশোর",
+    commodity: "গোল বেগুন",
+    grade: "এ-গ্রেড",
+    origin: "জামালপুর / বগুড়া",
     unit: "কেজি",
     supplyState: "স্বাভাবিক",
   },
   "rate-3": {
-    commodity: "পটল (ডোরাকাটা)",
+    commodity: "পটল",
     grade: "এ-গ্রেড",
-    origin: "যশোর",
+    origin: "পাবনা / যশোর",
     unit: "কেজি",
     supplyState: "স্বাভাবিক",
   },
   "rate-4": {
     commodity: "কাঁচা মরিচ",
-    grade: "এ-গ্রেড · তাজা",
-    origin: "বগুড়া সদর",
+    grade: "এ-গ্রেড",
+    origin: "বগুড়া / পঞ্চগড়",
     unit: "কেজি",
     supplyState: "মৌসুমি",
   },
   "rate-5": {
     commodity: "আমন চিকন চাল (ছাঁটা)",
     grade: "ডিএএম বাজারদর",
-    origin: "দিনাজপুর",
+    origin: "দিনাজপুর / শেরপুর",
     unit: "কেজি",
     supplyState: "পর্যাপ্ত",
   },
   "rate-6": {
-    commodity: "নতুন আলু",
-    grade: "সদ্য তোলা",
-    origin: "মুন্সিগঞ্জ / বগুড়া",
+    commodity: "আলু",
+    grade: "এ-গ্রেড",
+    origin: "মুন্সিগঞ্জ / রংপুর",
     unit: "কেজি",
     supplyState: "মৌসুমি",
   },
@@ -240,28 +299,28 @@ export const BUYER_DEMAND_BN: Record<
   "req-1": {
     buyerName: "কারওয়ান বাজার ফ্রেশ মার্ট",
     buyerRole: "খুচরা ও পাইকারি ক্রেতা",
-    cropRequested: "দেশি শিম",
+    cropRequested: "শিম",
     quantityNeeded: "৫০০ কেজি",
     unit: "কেজি",
-    deliveryUpazila: "বগুড়া সদর",
+    deliveryUpazila: "যশোর / ঢাকা করিডোর",
     pickupWindow: "মঙ্গল ও শুক্রবার সকাল ৬টা",
   },
   "req-2": {
-    buyerName: "সাতমাথা খুচরা সমবায়",
+    buyerName: "চট্টগ্রাম পাহাড়তলী খুচরা সমবায়",
     buyerRole: "পাইকারি সমবায়",
-    cropRequested: "দেশি তাল বেগুন",
-    quantityNeeded: "২৫০ কেজি",
+    cropRequested: "টমেটো ও গোল বেগুন",
+    quantityNeeded: "৩৫০ কেজি",
     unit: "কেজি",
-    deliveryUpazila: "বগুড়া সদর",
+    deliveryUpazila: "কুমিল্লা / জামালপুর",
     pickupWindow: "আগামী ৪৮ ঘণ্টার মধ্যে",
   },
   "req-3": {
-    buyerName: "উত্তরা কমিউনিটি কিচেন",
+    buyerName: "উত্তরা ও সিলেট কমিউনিটি কিচেন",
     buyerRole: "ক্রেতা গোষ্ঠী",
     cropRequested: "সুগন্ধি সোনালী চাল (২৫ কেজি বস্তা)",
     quantityNeeded: "২০ বস্তা (৫০০ কেজি)",
     unit: "২৫ কেজি বস্তা",
-    deliveryUpazila: "দিনাজপুর সদর",
+    deliveryUpazila: "সারাদেশে ডেলিভারি",
     pickupWindow: "প্রতি সপ্তাহে নিয়মিত অর্ডার",
   },
 };
@@ -271,18 +330,18 @@ export const PILOT_TX_BN: Record<
   { cropOrInput: string; paymentChannel: string; qaStatus: string; stakeholderFeedback: string }
 > = {
   "PLT-001": {
-    cropOrInput: "দেশি শিম (১০ ঝুড়ি · ৪০০ কেজি)",
+    cropOrInput: "শিম (১০ ঝুড়ি · ৪০০ কেজি · যশোর)",
     paymentChannel: "পিকআপে বিকাশ",
     qaStatus: "ওজন ও এ-গ্রেড যাচাইকৃত",
     stakeholderFeedback:
       "ট্রাক ছাড়ার আগেই কৃষক বিকাশে পুরো ৳১৮,৪০০ পেয়েছেন; আড়তের তুলনায় ক্রেতার ১৬% খরচ বেঁচেছে।",
   },
   "PLT-002": {
-    cropOrInput: "দেশি তাল বেগুন (১৬০ কেজি · এ-গ্রেড)",
+    cropOrInput: "আলু ও গোল বেগুন (২০০ কেজি · এ-গ্রেড)",
     paymentChannel: "পিকআপে বিকাশ",
     qaStatus: "ওজন ও এ-গ্রেড যাচাইকৃত",
     stakeholderFeedback:
-      "পিকআপে কোনো ঢলতা কাটা হয়নি; ক্রেতা প্রতি মঙ্গল ও শুক্রবার নিয়মিত অর্ডার দিয়েছেন।",
+      "পিকআপে কোনো ঢলতা কাটা হয়নি; ঢাকা ও চট্টগ্রামের ক্রেতারা প্রতি সপ্তাহে নিয়মিত অর্ডার দিয়েছেন।",
   },
 };
 
@@ -293,7 +352,7 @@ export const RESEARCH_QUOTES_BN: Record<
   "q-1": {
     speaker: "মোঃ আব্দুল করিম",
     role: "সবজি চাষি (৩.৫ একর)",
-    location: "বগুড়া সদর, বগুড়া",
+    location: "যশোর ও রাজশাহী অঞ্চল",
     quote:
       "স্থানীয় আড়তে মণে ২ কেজি করে ঢলতা কাটে, আর টাকা পেতে ৪ দিন ঘুরতে হয়। শস্য যদি ঠিক ওজন মেপে পিকআপের সময়ই বিকাশে টাকা দেয়, তবে ৪% কমিশন দিয়েও লট প্রতি ৳৪০০–৬০০ বেশি হাতে থাকে।",
     metricTakeaway: "ঢলতা না কাটায় কৃষকের আয় +১৩% বেশি",
@@ -301,15 +360,15 @@ export const RESEARCH_QUOTES_BN: Record<
   "q-2": {
     speaker: "শারমিন আক্তার",
     role: "সবজি ও মুদি দোকানদার",
-    location: "বনানী ও মিরপুর, ঢাকা",
+    location: "ঢাকা ও চট্টগ্রাম খুচরা রুট",
     quote:
-      "দামের চেয়ে বড় লোকসান হয় বস্তার নিচে থেঁতলানো সবজিতে। খামারে মান যাচাই করে পাঠালে নষ্ট কম হয়—তাই একই কৃষক দল থেকে বারবার নিতে ভরসা পাই।",
+      "দামের চেয়ে বড় লোকসান হয় বস্তার নিচে থেঁতলানো সবজিতে। খামারে মান যাচাই করে পাঠালে নষ্ট কম হয়, তাই একই কৃষক দল থেকে বারবার নিতে ভরসা পাই।",
     metricTakeaway: "নষ্টের হার ~১৪% থেকে ৪%-এর নিচে",
   },
   "q-3": {
     speaker: "রফিকুল ইসলাম",
     role: "বীজ ও সার ডিলার",
-    location: "গাজীপুর ও বগুড়া",
+    location: "গাজীপুর ও ময়মনসিংহ করিডোর",
     quote:
       "ফসল ঠিকমতো বিক্রি হবে কি না তা না জানলে কৃষক ভালো বীজ নিতে ভয় পান। ফসল সংগ্রহের সাথে বীজ যোগ করলে আমাদের বিক্রি বাড়ে এবং ৩.৫%–৪% কমিশন সহজেই দেওয়া যায়।",
     metricTakeaway: "নিশ্চিত অর্ডারে ৩.৫%–৪% ডিলার কমিশন",
@@ -321,34 +380,34 @@ export const PHASES_BN: Record<
   { title: string; status: string; objective: string; deliverables: string[]; exitGate: string }
 > = {
   1: {
-    title: "বাজারের চাহিদা যাচাই",
+    title: "সারাদেশের চাহিদা যাচাই",
     status: "সম্পন্ন",
     objective:
-      "সরাসরি সাক্ষাৎকারের মাধ্যমে কৃষক ও দোকানদারদের প্রকৃত সমস্যা, কমিশন দেওয়ার সক্ষমতা এবং লাভের হিসাব যাচাই করা।",
+      "সরাসরি সাক্ষাৎকারের মাধ্যমে দেশের বিভিন্ন অঞ্চলের কৃষক ও দোকানদারদের প্রকৃত সমস্যা এবং লাভের হিসাব যাচাই করা।",
     deliverables: [
-      "বগুড়া ও ঢাকার ১৮ জন কৃষক এবং ১০ জন খুচরা বিক্রেতার সাক্ষাৎকার গ্রহণ",
+      "দেশের প্রধান কৃষি অঞ্চল ও শহরের ১৮ জন কৃষক এবং ১০ জন খুচরা বিক্রেতার সাক্ষাৎকার গ্রহণ",
       "পিকআপে বিকাশ পেমেন্ট ও ঢলতামুক্ত ওজনের চাহিদা নথিভুক্তকরণ",
       "আড়তদার, ফসল ও সদাইয়ের সাথে কৃষকের নিট আয়ের তুলনা",
     ],
     exitGate: "৭০%+ কৃষকের ≥১০% বাড়তি আয়ের নিশ্চয়তা",
   },
   2: {
-    title: "বগুড়া সদরে প্রাথমিক সরবরাহ ও ক্রেতা গড়ে তোলা",
+    title: "আঞ্চলিক সরবরাহ ও ক্রেতা ক্লাস্টার গড়ে তোলা",
     status: "চলমান পাইলট",
     objective:
-      "শুরুতেই সারাদেশে না ছড়িয়ে শুধু বগুড়া সদর উপজেলা ও তাজা সবজিতে মনোযোগ দিয়ে সরবরাহ-চাহিদা চালু করা।",
+      "৮ বিভাগের যাচাইকৃত কৃষক ক্লাস্টারের সাথে নিয়মিত পাইকারি ও খুচরা ক্রেতাদের সংযুক্ত করে সরবরাহ ও চাহিদার সামঞ্জস্য তৈরি করা।",
     deliverables: [
-      "লক্ষ্য: বগুড়া সদরে ১০টি যাচাইকৃত ফসলের লট যুক্ত করা",
-      "লক্ষ্য: নিয়মিত কেনেন এমন অন্তত ৩ জন সক্রিয় পাইকারি/খুচরা ক্রেতা যুক্ত করা",
-      "২৫ ও ৪০ কেজির বাঁশের ঝুড়িতে একক ওজন ও গ্রেড মান নির্ধারণ",
+      "৮ বিভাগের তাজা সবজি, চাল, আম এবং প্রত্যয়িত বীজ-সার লট যুক্ত করা",
+      "নিয়মিত কেনেন এমন পাইকারি, খুচরা সমবায় ও কমিউনিটি ক্রেতা যুক্ত করা",
+      "২৫ ও ৫০ কেজির ঝুড়ি/বস্তায় একক ওজন ও গ্রেড-এ মান নির্ধারণ",
     ],
-    exitGate: "১ উপজেলা ও ১ ফসলে ১০টি লট + ৩ জন সক্রিয় ক্রেতা",
+    exitGate: "আঞ্চলিক করিডোরগুলোতে সক্রিয় লট ও নিয়মিত ক্রেতা",
   },
   3: {
-    title: "বাস্তব পাইলট লেনদেন সম্পন্ন করা",
+    title: "বাস্তব পিকআপ লেনদেন সম্পন্ন করা",
     status: "চলমান পাইলট",
     objective:
-      "কাগজে-কলমে না রেখে ডিজিটাল ওজন, গ্রেড পরীক্ষা ও বিকাশে তাৎক্ষণিক পেমেন্টসহ বাস্তব লেনদেন চালানো।",
+      "আঞ্চলিক কেন্দ্রগুলোতে ডিজিটাল ওজন, গ্রেড পরীক্ষা ও বিকাশে তাৎক্ষণিক পেমেন্টসহ বাস্তব লেনদেন পরিচালনা করা।",
     deliverables: [
       "পিকআপের সময় পাল্লায় ওজন ও গ্রেড-এ মান পরীক্ষা",
       "গাড়ি ছাড়ার আগেই বিকাশ মার্চেন্ট/এজেন্টের মাধ্যমে কৃষককে পেমেন্ট",
@@ -357,28 +416,28 @@ export const PHASES_BN: Record<
     exitGate: "৫%-এর কম পচনসহ বাস্তব লেনদেন সম্পন্ন",
   },
   4: {
-    title: "আয় ও পরিবহন খরচ যাচাই",
+    title: "আয় ও আন্তঃজেলা পরিবহন খরচ যাচাই",
     status: "পরবর্তী ধাপ",
     objective:
       "৩.৫%–৫% কমিশন কাঠামো এবং লট-প্রতি গাড়ি ভাড়া হিসাব করে লাভজনক ব্রেক-ইভেন নিশ্চিত করা।",
     deliverables: [
-      "পুরোনো ৳৪০ ফ্ল্যাট ফির বদলে ৩.৫%–৫% দরভিত্তিক কমিশন চালু",
+      "ফসল ও উপকরণ জুড়ে ৩.৫%–৫% দরভিত্তিক কমিশন চালু",
       "মাসিক খরচের বিপরীতে কতগুলো লট হলে ব্রেক-ইভেন হয় তা নির্ধারণ",
-      "ভ্যান পিকআপ বনাম হাব ড্রপ-অফের খরচ ভাগ করে দেওয়া",
+      "ভ্যান পিকআপ বনাম আঞ্চলিক হাব ড্রপ-অফের খরচ ভাগ করে দেওয়া",
     ],
     exitGate: "গাড়ি ভাড়া বাদ দিয়ে প্রতি লটে নিট আয় নিশ্চিত হওয়া",
   },
   5: {
-    title: "কার্যক্রম সম্প্রসারণ ও নতুন সেবা",
+    title: "সারা বাংলাদেশে নেটওয়ার্ক সম্প্রসারণ",
     status: "পরিকল্পিত",
     objective:
-      "নিয়মিত অর্ডার ও কৃষি সামগ্রী বিক্রির মাধ্যমে ক্রেতা-বিক্রেতাকে প্ল্যাটফর্মে ধরে রাখা এবং নতুন জেলায় যাওয়া।",
+      "নিয়মিত অর্ডার ও কৃষি সামগ্রী বিক্রির মাধ্যমে দেশের ৬৪ জেলায় টেকসই নেটওয়ার্ক গড়ে তোলা।",
     deliverables: [
-      "বীজ, জৈব সার ও সেচ সামগ্রীতে ডিলারদের ৩.৫%–৪% কমিশন চালু",
+      "সারা দেশে বীজ, জৈব সার ও ড্রিপ সেচে ৩.৫%–৪% ডিলার কমিশন চালু",
       "সাপ্তাহিক নিয়মিত অর্ডার ও ডিজিটাল রসিদ সুবিধা চালু",
-      "চাল ও ডালের জন্য দিনাজপুর সদর করিডোরে সম্প্রসারণ",
+      "৮টি বিভাগীয় সংগ্রহ কেন্দ্রকে সমন্বিত পরিবহনে সংযুক্ত করা",
     ],
-    exitGate: "৬০%+ ক্রেতার পুনরায় অর্ডার ও উভয় দিক থেকে আয়",
+    exitGate: "৬০%+ ক্রেতার পুনরায় অর্ডার ও দেশজুড়ে উভয় দিক থেকে আয়",
   },
 };
 
@@ -386,12 +445,12 @@ export const UI_TEXT = {
   en: {
     brand: "SHOSHYO",
     nav: {
-      marketplace: "Harvests",
-      inputs: "Inputs & Gear",
-      prices: "Price Analysis",
-      advisory: "Advisory",
-      sell: "List a Lot",
-      pilot: "Pilot & Ops",
+      marketplace: "Marketplace",
+      inputs: "Farm Inputs",
+      prices: "Market Prices",
+      advisory: "Advisory & Hubs",
+      sell: "Sell a Lot",
+      pilot: "Operations",
       basket: "Basket",
     },
     hero: {
@@ -399,26 +458,27 @@ export const UI_TEXT = {
       title: "Farm inputs and fresh harvests, settled in the open.",
       subtitle:
         "SHOSHYO connects farmers, input suppliers, retailers, and consumers across Bangladesh with tiered 3.5%–5% transparent commissions, digital scale verification, and instant bKash payment upon pickup.",
-      ctaPrimary: "Shop Farmer Harvests",
-      ctaSecondary: "Farm Inputs & Gear",
-      ctaPilot: "Pilot & Unit Economics",
-      stat1Label: "Bogura Sadar upazila pilot concentration",
+      ctaPrimary: "Browse Marketplace",
+      ctaSecondary: "Sell Your Harvest",
+      ctaPilot: "Operations & Economics",
+      stat1Label: "All 8 divisions of Bangladesh connected",
       stat2Label: "Tiered commission (vs. 12% aratdar cuts)",
       stat3Value: "bKash Pickup",
       stat3Label: "Settled on scale & Grade A verification",
       stat4Suffix: "Verified Lots",
-      stat4Label: "Executed pilot transactions logged",
+      stat4Label: "Executed nationwide transactions logged",
     },
     marketplace: {
       title: "Direct Marketplace",
       subtitle:
-        "Browse clearly separated sections for farmer-grown harvests and the seeds, crop protection, fertilizers, and equipment farmers need to grow.",
-      pilotFilterActive: "Showing: Bogura Sadar Pilot",
-      pilotFilterIdle: "Filter: Bogura Sadar Pilot",
-      dirAll: "All Sections",
-      dirProduce: "What Farmers Sell",
-      dirInputs: "What Farmers Buy",
-      searchPlaceholder: "Search crops, seeds, pesticides, gear, or upazila",
+        "Browse farmer harvests and verified seeds, crop protection, fertilizers, and farm equipment across Bangladesh in one place.",
+      pilotFilterActive: "All Bangladesh (8 Divisions)",
+      pilotFilterIdle: "Filter by Division",
+      dirAll: "All Products",
+      dirProduce: "Farmer Harvests",
+      dirInputs: "Farm Inputs & Gear",
+      searchPlaceholder: "Search crops, seeds, pesticides, gear, or district",
+      allCategories: "All Categories",
       allSellers: "All Sellers",
       farmers: "Farmers",
       suppliers: "Input Suppliers",
@@ -429,21 +489,21 @@ export const UI_TEXT = {
       sortStock: "Highest Available Stock",
       emptyTitle: "No marketplace lots match your current filters",
       emptySubtitle:
-        "Try clearing your search term or switching back to all regions.",
+        "Try clearing your search term or switching back to all divisions.",
       resetFilters: "Reset Filters",
       addToBasket: "Add to Basket",
       breakdown: "Breakdown",
       belowRetail: "% below retail",
       available: "available",
       allHarvests: "All Harvests",
-      harvestSectionTag: "Part 1 · Direct From Bangladeshi Farms",
-      harvestSectionTitle: "Farmer Harvests — Produce, Grains & Orchard Lots",
+      harvestSectionTag: "Part 1 · Direct From Farms Across Bangladesh",
+      harvestSectionTitle: "Farmer Harvests: Produce, Grains & Orchard Lots",
       harvestSectionSub:
-        "Fresh seasonal vegetables, Dinajpur aromatic rice, and tree-ripened mangoes sold directly by farmers with digital scale verification.",
+        "Fresh seasonal vegetables, aromatic rice, and orchard fruit sourced directly from farmers across all 8 divisions with digital scale verification.",
       inputsBandTag: "Part 2 · Everything Farmers Need to Grow Crops",
       inputsBandTitle: "Farm Inputs, Crop Protection & Agricultural Solutions",
       inputsBandSub:
-        "Dedicated, verified supply sections for certified seeds, pesticides & bio-protection, fertilizers, and field equipment.",
+        "Dedicated, verified supply sections for certified seeds, pesticides & bio-protection, fertilizers, and field equipment nationwide.",
       advisoryBannerBtn: "Open Acreage Dosing & Offset Planner",
       seedsTitle: "Seeds & Planting Material",
       seedsSub:
@@ -470,7 +530,7 @@ export const UI_TEXT = {
         "Daily benchmark comparison in BDT across farm-gate payouts, wholesale dispatch, and urban retail.",
       demandTitle: "Open Buyer Requests",
       demandSub:
-        "Active purchase demand from retailers and consumer groups—farmers can respond directly.",
+        "Active purchase demand from retailers and consumer groups across Bangladesh so farmers can respond directly.",
       tabRates: "Price Index",
       tabDemand: "Buyer Demand",
       colCommodity: "Commodity",
@@ -481,14 +541,15 @@ export const UI_TEXT = {
       offerHarvest: "Offer Harvest Lot",
       sellTitle: "List a Harvest or Input Lot",
       sellSub:
-        "Onboard farm-gate produce or input lots directly into the Bogura Sadar pilot or national catalog.",
+        "Onboard farm-gate produce or certified input lots from any division directly into the national Bangladesh catalog.",
       lotTitleLabel: "Produce or Input Title",
-      lotTitlePlaceholder: "e.g. Deshi Tal Begun 40 kg Jhuri",
+      lotTitlePlaceholder: "e.g. Brinjal (40 kg basket)",
       categoryLabel: "Category",
       roleLabel: "Seller Role",
+      divisionLabel: "Division",
       sellerNameLabel: "Farm or Supplier Name",
-      sellerNamePlaceholder: "e.g. Karatoya Vegetable Farm",
-      upazilaLabel: "Upazila",
+      sellerNamePlaceholder: "e.g. Padma Krishi Farm",
+      upazilaLabel: "Upazila / District",
       unitLabel: "Unit",
       priceLabel: "Farm-Gate (BDT)",
       stockLabel: "Stock Qty",
@@ -586,12 +647,12 @@ export const UI_TEXT = {
     },
     pilot: {
       back: "Back to Marketplace",
-      title: "Pilot Validation, Unit Economics & Operations",
+      title: "Nationwide Operations, Unit Economics & Rollout",
       subtitle:
-        "Live operational workspace testing SHOSHYO's transition from concept to a commercially viable agricultural exchange in Bogura Sadar, Bangladesh.",
-      trackerTitle: "Concentrated Pilot Entry Tracker",
+        "Live operational workspace testing SHOSHYO's transition into a commercially viable national agricultural exchange across all 8 divisions of Bangladesh.",
+      trackerTitle: "National Supply & Rollout Tracker",
       trackerSub:
-        "One upazila (Bogura Sadar) · One crop focus (Fresh Vegetables) to solve the chicken-and-egg supply/demand bottleneck.",
+        "Multi-corridor onboarding across all 8 divisions of Bangladesh connecting regional crop clusters with recurring wholesale buyers.",
       roadmapTitle: "5-Phase Implementation Roadmap",
       calcTitle: "Tiered Commission & Break-Even Calculator",
       calcSub:
@@ -604,8 +665,8 @@ export const UI_TEXT = {
         "Direct net payout comparison against Fashol, Sadai, and traditional local aratdar brokers.",
       researchTitle: "Primary Market Demand Validation",
       researchSub:
-        "Field interviews conducted with 18 agricultural producers and 10 retailers across Bogura Sadar and Dhaka retail corridors.",
-      txTitle: "Executed Pilot Transactions (bKash + QA Verified)",
+        "Field interviews conducted with 18 agricultural producers and 10 retailers across major farming corridors and urban markets in Bangladesh.",
+      txTitle: "Executed Transactions (bKash + QA Verified)",
       txSub:
         "Documented real-world lots tracking gross transaction value, tiered commission earned, logistics expense, and feedback.",
     },
@@ -616,39 +677,40 @@ export const UI_TEXT = {
   bn: {
     brand: "শস্য",
     nav: {
-      marketplace: "ফসল কিনুন",
+      marketplace: "বাজার",
       inputs: "কৃষি সামগ্রী",
-      prices: "দর বিশ্লেষণ",
+      prices: "বাজার দর",
       advisory: "পরামর্শ ও কেন্দ্র",
       sell: "পণ্য তুলুন",
-      pilot: "পাইলট ও হিসাব",
+      pilot: "কার্যক্রম ও হিসাব",
       basket: "ব্যাগ",
     },
     hero: {
       kicker: "বাংলাদেশের কৃষক ও ক্রেতার সরাসরি বাজার",
-      title: "খামারের বীজ-সার থেকে টাটকা সবজি—সবই সরাসরি, ন্যায্য দামে।",
+      title: "খামারের বীজ-সার থেকে টাটকা সবজি, সবই সরাসরি ও ন্যায্য দামে।",
       subtitle:
-        "শস্য দেশের কৃষক, কৃষি ডিলার, পাইকার ও ক্রেতাকে এক জায়গায় এনে দিচ্ছে। ডিজিটাল পাল্লায় সঠিক ওজন, পিকআপের সময় সাথে সাথে বিকাশে টাকা—আর আড়তের ঝামেলা ছাড়াই মাত্র ৩.৫%–৫% নির্ধারিত কমিশন।",
-      ctaPrimary: "কৃষকের ফসল দেখুন",
-      ctaSecondary: "বীজ, সার ও যন্ত্রপাতি",
-      ctaPilot: "পাইলট ও হিসাব",
-      stat1Label: "বগুড়া সদর উপজেলা পাইলট লক্ষ্য",
+        "শস্য দেশের কৃষক, কৃষি ডিলার, পাইকার ও ক্রেতাকে এক জায়গায় এনে দিচ্ছে। ডিজিটাল পাল্লায় সঠিক ওজন, পিকআপের সময় সাথে সাথে বিকাশে টাকা, আর আড়তের ঝামেলা ছাড়াই মাত্র ৩.৫%–৫% নির্ধারিত কমিশন।",
+      ctaPrimary: "বাজার দেখুন",
+      ctaSecondary: "ফসল বিক্রি করুন",
+      ctaPilot: "কার্যক্রম ও হিসাব",
+      stat1Label: "বাংলাদেশের ৮ বিভাগে সরাসরি সংযোগ",
       stat2Label: "নির্ধারিত কমিশন (আড়তের ১২% কাটার বদলে)",
       stat3Value: "পিকআপে বিকাশ",
       stat3Label: "ওজন ও এ-গ্রেড দেখে সাথে সাথে টাকা",
       stat4Suffix: "টি লেনদেন সম্পন্ন",
-      stat4Label: "যাচাইকৃত পাইলট লেনদেন",
+      stat4Label: "যাচাইকৃত দেশব্যাপী লেনদেন",
     },
     marketplace: {
       title: "সরাসরি ফসল ও কৃষি সামগ্রীর বাজার",
       subtitle:
-        "কৃষকের উৎপাদিত ফসল এবং চাষাবাদের জন্য প্রয়োজনীয় বীজ, বালাইনাশক, সার ও যন্ত্রপাতি আলাদা আলাদা বিভাগে দেখুন।",
-      pilotFilterActive: "চলমান: বগুড়া সদর পাইলট",
-      pilotFilterIdle: "বগুড়া সদর পাইলট দেখুন",
-      dirAll: "সব বিভাগ",
-      dirProduce: "কৃষক যা বিক্রি করেন (ফসল)",
-      dirInputs: "চাষের জন্য যা প্রয়োজন (উপকরণ)",
-      searchPlaceholder: "সবজি, বীজ, বালাইনাশক, যন্ত্র বা উপজেলা খুঁজুন",
+        "এক জায়গা থেকেই কৃষকের উৎপাদিত তাজা ফসল এবং চাষাবাদের জন্য প্রয়োজনীয় বীজ, বালাইনাশক, সার ও যন্ত্রপাতি দেখুন ও অর্ডার করুন।",
+      pilotFilterActive: "সারা বাংলাদেশ (৮ বিভাগ)",
+      pilotFilterIdle: "বিভাগ অনুযায়ী দেখুন",
+      dirAll: "সব পণ্য",
+      dirProduce: "কৃষকের ফসল",
+      dirInputs: "কৃষি উপকরণ ও যন্ত্র",
+      searchPlaceholder: "সবজি, বীজ, বালাইনাশক, যন্ত্র বা জেলা খুঁজুন",
+      allCategories: "সব ধরন",
       allSellers: "সব বিক্রেতা",
       farmers: "কৃষক",
       suppliers: "ডিলার ও সরবরাহকারী",
@@ -659,21 +721,21 @@ export const UI_TEXT = {
       sortStock: "বেশি মজুদ আছে এমন",
       emptyTitle: "এই ফিল্টারে কোনো ফসল বা পণ্য পাওয়া যায়নি",
       emptySubtitle:
-        "অনুসন্ধান মুছে বা সব অঞ্চল চালু করে আবার দেখুন।",
+        "অনুসন্ধান মুছে বা সব বিভাগ চালু করে আবার দেখুন।",
       resetFilters: "ফিল্টার মুছুন",
       addToBasket: "ব্যাগে নিন",
       breakdown: "দামের হিসাব",
       belowRetail: "% বাজারের চেয়ে কম",
       available: "মজুদ আছে",
       allHarvests: "সব ফসল",
-      harvestSectionTag: "অংশ ১ · সরাসরি খামার থেকে",
-      harvestSectionTitle: "কৃষকের বিক্রয়যোগ্য ফসল — সবজি, চাল ও আম",
+      harvestSectionTag: "অংশ ১ · সরাসরি বাংলাদেশের খামার থেকে",
+      harvestSectionTitle: "কৃষকের বিক্রয়যোগ্য ফসল: সবজি, চাল ও আম",
       harvestSectionSub:
-        "বগুড়া, যশোর, দিনাজপুর ও চাঁপাইনবাবগঞ্জের খামার থেকে ডিজিটাল পাল্লায় মেপে সরাসরি আসা টাটকা ফসল।",
+        "দেশের ৮ বিভাগের খামার থেকে ডিজিটাল পাল্লায় মেপে সরাসরি আসা টাটকা সবজি, সুগন্ধি চাল ও মৌসুমি ফল।",
       inputsBandTag: "অংশ ২ · ফসল উৎপাদনের পূর্ণাঙ্গ সমাধান",
-      inputsBandTitle: "কৃষকের প্রয়োজনীয় উপকরণ — বীজ, বালাইনাশক, সার ও যন্ত্রপাতি",
+      inputsBandTitle: "কৃষকের প্রয়োজনীয় উপকরণ: বীজ, বালাইনাশক, সার ও যন্ত্রপাতি",
       inputsBandSub:
-        "ভালো ফলনের জন্য মানসম্মত বীজ, রোগ-পোকা দমন, মাটির পুষ্টি ও আধুনিক কৃষি যন্ত্রপাতি আলাদা বিভাগে সাজানো হয়েছে।",
+        "ভালো ফলনের জন্য মানসম্মত বীজ, রোগ-পোকা দমন, মাটির পুষ্টি ও আধুনিক কৃষি যন্ত্রপাতি সারাদেশের কৃষকদের জন্য আলাদা বিভাগে সাজানো হয়েছে।",
       advisoryBannerBtn: "জমি অনুযায়ী বীজ-সারের হিসাব ও ফসল-ঋণ দেখুন",
       seedsTitle: "বীজ ও চারা",
       seedsSub:
@@ -700,7 +762,7 @@ export const UI_TEXT = {
         "খামারের দর, পাইকারি ও শহরের খুচরা বাজারদরের প্রতিদিনের হিসাব (৳)।",
       demandTitle: "ক্রেতাদের সরাসরি চাহিদা",
       demandSub:
-        "দোকানদার ও পাইকারি ক্রেতারা এখনই কী খুঁজছেন দেখুন—কৃষকরা সরাসরি লট দিতে পারবেন।",
+        "সারাদেশের দোকানদার ও পাইকারি ক্রেতারা এখনই কী খুঁজছেন দেখুন, কৃষকরা সরাসরি লট দিতে পারবেন।",
       tabRates: "বাজার দর",
       tabDemand: "ক্রেতার চাহিদা",
       colCommodity: "পণ্য",
@@ -711,14 +773,15 @@ export const UI_TEXT = {
       offerHarvest: "ফসল দিন",
       sellTitle: "আপনার ফসল বা পণ্য তুলুন",
       sellSub:
-        "বগুড়া সদর পাইলট বা সারাদেশের ক্রেতাদের জন্য সরাসরি খামারের লট তালিকাভুক্ত করুন।",
+        "দেশের যেকোনো বিভাগ থেকে সারাদেশের ক্রেতাদের জন্য সরাসরি খামারের লট তালিকাভুক্ত করুন।",
       lotTitleLabel: "ফসল বা পণ্যের নাম",
-      lotTitlePlaceholder: "যেমন: দেশি তাল বেগুন (৪০ কেজি ঝুড়ি)",
+      lotTitlePlaceholder: "যেমন: গোল বেগুন (৪০ কেজি ঝুড়ি)",
       categoryLabel: "ধরন",
       roleLabel: "বিক্রেতা",
+      divisionLabel: "বিভাগ",
       sellerNameLabel: "খামার বা প্রতিষ্ঠানের নাম",
-      sellerNamePlaceholder: "যেমন: করতোয়া সবজি খামার",
-      upazilaLabel: "উপজেলা",
+      sellerNamePlaceholder: "যেমন: পদ্মা কৃষি খামার",
+      upazilaLabel: "উপজেলা / জেলা",
       unitLabel: "একক",
       priceLabel: "খামার দর (৳)",
       stockLabel: "পরিমাণ",
@@ -737,7 +800,7 @@ export const UI_TEXT = {
       p2Tag: "০২. কত কমিশন নেওয়া হয়",
       p2Title: "৩.৫%–৫.০% নির্ধারিত কমিশন",
       p2Body:
-        "পুরোনো ৳৪০ ফির বদলে ছোট লটে ৫%, মাঝারি লটে ৪.৫% এবং বড় পাইকারি অর্ডারে ৩.৫% কমিশন—সাথে স্পষ্ট গাড়ি ভাড়া।",
+        "পুরোনো ৳৪০ ফির বদলে ছোট লটে ৫%, মাঝারি লটে ৪.৫% এবং বড় পাইকারি অর্ডারে ৩.৫% কমিশন, সাথে স্পষ্ট গাড়ি ভাড়া।",
       p3Tag: "০৩. কৃষকের কী লাভ",
       p3Title: "+১১%–১৬% বেশি আয় হাতে থাকে",
       p3Body:
@@ -804,24 +867,24 @@ export const UI_TEXT = {
       estHarvest: "আনুমানিক ফসলের দাম",
       bundleTitle: "যাচাইকৃত বীজ-সার প্যাকেজ ও ফসল তোলার পর পরিশোধ",
       bundleDesc:
-        "প্রত্যয়িত বীজ, কেঁচো সার ও ফেরোমন ফাঁদ একসাথে অর্ডার করুন। পাইলট এলাকার কৃষকরা ফসল বিক্রির সময় কিছু অংশ সমন্বয় করতে পারবেন।",
+        "প্রত্যয়িত বীজ, কেঁচো সার ও ফেরোমন ফাঁদ একসাথে অর্ডার করুন। নিবন্ধিত কৃষকরা ফসল বিক্রির সময় কিছু অংশ সমন্বয় করতে পারবেন।",
       offsetLabel: "ফসল বিক্রির সময় পরিশোধযোগ্য অংশ",
       totalInputCost: "মোট উপকরণ খরচ",
       upfrontDue: "এখন অগ্রিম পরিশোধ (বিকাশ / নগদ)",
       offsetDue: "ফসল পিকআপে সমন্বয় (বিনা সুদে)",
       orderBundleBtn: "এই প্যাকেজটি ব্যাগে যোগ করুন",
-      hubsTitle: "শস্য উপজেলা সংগ্রহ ও উপকরণ কেন্দ্র",
+      hubsTitle: "শস্য আঞ্চলিক সংগ্রহ ও উপকরণ কেন্দ্র",
       hubsSub:
-        "ডিজিটাল পাল্লা, মান যাচাই, বিকাশ এজেন্ট ডেস্ক ও বীজ-সার সুবিধাসহ আমাদের স্থানীয় কেন্দ্রগুলো।",
+        "ডিজিটাল পাল্লা, মান যাচাই, বিকাশ এজেন্ট ডেস্ক ও বীজ-সার সুবিধাসহ সারাদেশের কেন্দ্রসমূহ।",
     },
     pilot: {
       back: "বাজারে ফিরে যান",
-      title: "বগুড়া সদর পাইলট: মাঠের হিসাব ও আয়-ব্যয়",
+      title: "দেশব্যাপী কার্যক্রম, ইউনিট ইকোনমিক্স ও হিসাব",
       subtitle:
-        "বগুড়া সদর উপজেলায় শস্যকে একটি লাভজনক ও টেকসই কৃষি বাজার হিসেবে গড়ে তোলার বাস্তব হিসাব ও তথ্য।",
-      trackerTitle: "বগুড়া সদর পাইলট অগ্রগতি",
+        "বাংলাদেশের ৮ বিভাগে শস্যকে একটি লাভজনক ও টেকসই জাতীয় কৃষি বাজার হিসেবে গড়ে তোলার বাস্তব হিসাব ও তথ্য।",
+      trackerTitle: "দেশব্যাপী সরবরাহ ও কেন্দ্রের অগ্রগতি",
       trackerSub:
-        "একটি উপজেলা (বগুড়া সদর) ও একটি ফসল বিভাগ (তাজা সবজি) নিয়ে সরবরাহ ও চাহিদা গড়ে তোলার কাজ।",
+        "দেশের ৮ বিভাগের আঞ্চলিক ফসল ক্লাস্টার এবং নিয়মিত পাইকারি ক্রেতাদের সরাসরি সংযুক্ত করার অগ্রগতি।",
       roadmapTitle: "৫ ধাপের বাস্তবায়ন পরিকল্পনা",
       calcTitle: "কমিশন ও ব্রেক-ইভেন হিসাব (Break-even)",
       calcSub:
@@ -834,8 +897,8 @@ export const UI_TEXT = {
         "স্থানীয় আড়ত, ফসল এবং সদাইয়ের সাথে শস্যের সরাসরি নিট কৃষক আয়ের পার্থক্য।",
       researchTitle: "মাঠ পর্যায়ের চাহিদা জরিপ",
       researchSub:
-        "বগুড়া সদর ও ঢাকার ১৮ জন কৃষক এবং ১০ জন দোকানদারের সাথে সরাসরি কথা বলে পাওয়া তথ্য।",
-      txTitle: "সম্পন্ন পাইলট লেনদেন (বিকাশ ও মান যাচাইকৃত)",
+        "দেশের প্রধান কৃষি অঞ্চল ও শহরের ১৮ জন কৃষক এবং ১০ জন দোকানদারের সাথে সরাসরি কথা বলে পাওয়া তথ্য।",
+      txTitle: "সম্পন্ন লেনদেন (বিকাশ ও মান যাচাইকৃত)",
       txSub:
         "বিক্রির মোট মূল্য, কমিশন আয়, গাড়ি ভাড়া ও অংশীজনদের বাস্তব মতামত।",
     },
@@ -859,7 +922,7 @@ export const ADVISORY_GUIDE_BN: Record<
 > = {
   "adv-tomato": {
     shortName: "টমেটো",
-    cropName: "দেশি ও মাঠের টমেটো",
+    cropName: "টমেটো",
     seasonWindow: "রবি মৌসুম (অক্টোবর – মার্চ)",
     soilType: "পানি জমে না এমন বেলে-দোআঁশ মাটি",
     irrigationSchedule:
@@ -868,7 +931,7 @@ export const ADVISORY_GUIDE_BN: Record<
     advisoryNotes: [
       "চারা রোপণের ২০ দিন পর একর প্রতি ১০টি ফেরোমন ফাঁদ দিলে ফল ছিদ্রকারী পোকা ৩%-এর নিচে থাকে।",
       "জমি তৈরিতে অর্ধেক ও প্রথম ফুল আসার সময় বাকি অর্ধেক কেঁচো সার দিন।",
-      "বগুড়া সদর ভ্যান পিকআপের জন্য সকাল ৯টার আগে হালকা গোলাপি অবস্থায় তুলুন।",
+      "আঞ্চলিক শস্য ভ্যান পিকআপের জন্য সকাল ৯টার আগে হালকা গোলাপি অবস্থায় তুলুন।",
     ],
   },
   "adv-rice": {
@@ -881,7 +944,7 @@ export const ADVISORY_GUIDE_BN: Record<
     gradeATarget: "আর্দ্রতা ≤ ১২.৮%, অটুট চাল > ৯২%",
     advisoryNotes: [
       "গজানো পরীক্ষা পাস (>৯০%) বীজ ব্যবহার করুন এবং বীজতলায় দেওয়ার আগে ২৪ ঘণ্টা ভিজিয়ে রাখুন।",
-      "২৫ কেজির চটের বস্তায় ভরার আগে দিনাজপুর কেন্দ্রে আর্দ্রতা মেপে নিন।",
+      "২৫ কেজির চটের বস্তায় ভরার আগে নিকটস্থ শস্য ধান-চাল কেন্দ্রে আর্দ্রতা মেপে নিন।",
     ],
   },
   "adv-maize": {
@@ -916,32 +979,68 @@ export const HUB_BN: Record<
   string,
   { name: string; upazila: string; district: string; address: string; operatingHours: string; services: string[] }
 > = {
-  "hub-bogura-sadar": {
-    name: "বগুড়া সদর সংগ্রহ ও কৃষি কেন্দ্র",
-    upazila: "বগুড়া সদর",
-    district: "বগুড়া",
-    address: "প্লট ১২, চারমাথা কৃষি করিডোর, বগুড়া সদর",
+  "hub-dhaka-munshiganj": {
+    name: "মুন্সিগঞ্জ ও ঢাকা কেন্দ্রীয় সংগ্রহ হাব",
+    upazila: "মুন্সিগঞ্জ সদর",
+    district: "মুন্সিগঞ্জ",
+    address: "মুক্তারপুর কৃষি-ডিসপ্যাচ রোড, মুন্সিগঞ্জ",
     operatingHours: "শনি–বৃহস্পতি · সকাল ৬:০০ – সন্ধ্যা ৭:০০",
     services: [
       "৫০০ কেজি ডিজিটাল পাল্লা ও এ-গ্রেড মান যাচাই",
       "পিকআপের সাথে সাথে বিকাশ পেমেন্ট ডেস্ক",
-      "প্রত্যয়িত বীজ ও কেঁচো সার সংগ্রহ কাউন্টার",
+      "জাতীয় বীজ ও কৃষি যন্ত্রপাতি সংগ্রহ কাউন্টার",
     ],
   },
-  "hub-shibganj": {
-    name: "শিবগঞ্জ সবজি সংগ্রহ পয়েন্ট",
-    upazila: "শিবগঞ্জ",
-    district: "বগুড়া",
-    address: "মোকামতলা বাজার পশ্চিম শেড, শিবগঞ্জ",
-    operatingHours: "প্রতিদিন · ভোর ৫:৩০ – বিকাল ৩:০০",
+  "hub-jashore-khulna": {
+    name: "যশোর সাতমাইল সংগ্রহ কেন্দ্র",
+    upazila: "যশোর সদর",
+    district: "যশোর",
+    address: "সাতমাইল–বারিনগর কৃষি করিডোর, যশোর",
+    operatingHours: "প্রতিদিন · ভোর ৫:৩০ – বিকাল ৪:০০",
     services: [
       "বাঁশের হাওয়া-চলাচল ঝুড়ি বিনিময়",
-      "পাঠানোর আগে বেগুন, শিম ও মরিচ গ্রেডিং",
-      "ফেরোমন ফাঁদ ও জৈব সুরক্ষা কাউন্টার",
+      "পাঠানোর আগে শিম, পটল ও আলু গ্রেডিং",
+      "ড্রিপ সেচ ও জৈব সুরক্ষা উপকরণ মজুদ",
     ],
   },
-  "hub-dinajpur": {
-    name: "দিনাজপুর মিল ও ধান-চাল সংগ্রহ কেন্দ্র",
+  "hub-cumilla-ctg": {
+    name: "কুমিল্লা দক্ষিণ-পূর্ব করিডোর হাব",
+    upazila: "চান্দিনা",
+    district: "কুমিল্লা",
+    address: "চান্দিনা হাইওয়ে সবজি শেড, কুমিল্লা",
+    operatingHours: "শনি–বৃহস্পতি · সকাল ৬:০০ – সন্ধ্যা ৬:০০",
+    services: [
+      "টমেটো ও শীতকালীন সবজি ক্রেট ডিসপ্যাচ",
+      "ছত্রাকনাশক ও মাটির পুষ্টি বিতরণ ডেস্ক",
+      "ঢাকা–চট্টগ্রাম মহাসড়ক ট্রাক লোডিং সুবিধা",
+    ],
+  },
+  "hub-bogura-rajshahi": {
+    name: "বগুড়া ও রাজশাহী উত্তর-পশ্চিম হাব",
+    upazila: "শিবগঞ্জ",
+    district: "বগুড়া",
+    address: "মোকামতলা–চারমাথা কৃষি পয়েন্ট, বগুড়া",
+    operatingHours: "শনি–বৃহস্পতি · সকাল ৬:০০ – সন্ধ্যা ৭:০০",
+    services: [
+      "কাঁচা মরিচ, আম ও পটল গ্রেডিং",
+      "ফেরোমন ফাঁদ ও জৈব সুরক্ষা কাউন্টার",
+      "তাৎক্ষণিক বিকাশ ওজন যাচাই ডেস্ক",
+    ],
+  },
+  "hub-sylhet-haor": {
+    name: "সিলেট ও শ্রীমঙ্গল উপত্যকা কেন্দ্র",
+    upazila: "শ্রীমঙ্গল",
+    district: "মৌলভীবাজার",
+    address: "স্টেশন রোড কৃষি-সংগ্রহ শেড, শ্রীমঙ্গল",
+    operatingHours: "শনি–বৃহস্পতি · সকাল ৭:০০ – সন্ধ্যা ৬:০০",
+    services: [
+      "হাওরের বোরো ধান বীজ ও আর্দ্রতা পরীক্ষা",
+      "লাউ, লেবু ও পাহাড়ি ফসল প্যাকিং",
+      "বিকাশ এজেন্ট পেমেন্ট ও উপকরণ কাউন্টার",
+    ],
+  },
+  "hub-rangpur-dinajpur": {
+    name: "দিনাজপুর ও রংপুর ধান-আলু সংগ্রহ কেন্দ্র",
     upazila: "দিনাজপুর সদর",
     district: "দিনাজপুর",
     address: "পুলহাট মিল গেট রোড, দিনাজপুর সদর",
@@ -955,11 +1054,11 @@ export const HUB_BN: Record<
 };
 
 export const PILOT_BN_LABELS = {
-  listingsOnboarded: "বগুড়া সদরে ফসল/লট যুক্ত হয়েছে",
-  target10: "লক্ষ্য ১০টি",
+  listingsOnboarded: "সারা দেশে সক্রিয় ফসল/পণ্য লট",
+  target10: "৮ বিভাগ সক্রিয়",
   activeBuyers: "সক্রিয় যাচাইকৃত ক্রেতা",
-  target3: "লক্ষ্য ৩ জন",
-  pilotGmv: "মোট পাইলট বিক্রি",
+  target3: "লক্ষ্য ৩+ করিডোর",
+  pilotGmv: "মোট লেনদেন",
   commissionRev: "কমিশন আয়",
   logisticsCost: "গাড়ি ও পরিবহন খরচ",
   status: "অবস্থা",
@@ -978,7 +1077,7 @@ export const PILOT_BN_LABELS = {
   breakEvenGmv: "ব্রেক-ইভেন মোট বিক্রি",
   transportMode: "সংগ্রহ ও পরিবহনের ধরন",
   vanPickup: "ক্ষেতের আইল থেকে শস্য ভ্যান পিকআপ",
-  hubDropoff: "উপজেলা সংগ্রহ কেন্দ্রে কৃষকের পৌঁছে দেওয়া",
+  hubDropoff: "নিকটস্থ শস্য সংগ্রহ কেন্দ্রে কৃষকের পৌঁছে দেওয়া",
   supplierFreight: "বীজ-সার ডিলারের সাথে যৌথ গাড়ি ভাড়া",
   lotWeight: "লটের ওজন (কেজি)",
   distanceKm: "দূরত্ব (কিমি)",
@@ -1023,7 +1122,7 @@ export const PRICE_ANALYSIS_TEXT = {
     back: "Back to Marketplace",
     title: "Bangladesh Agricultural Price Analysis & Procurement Database",
     subtitle:
-      "Indicative farmgate, wholesale (পাইকারি / আড়ত), and retail price comparisons across Bangladesh—built to pinpoint where direct farmer procurement raises farmer share and reduces distribution loss.",
+      "Indicative farmgate, wholesale (পাইকারি / আড়ত), and retail price comparisons across Bangladesh, built to pinpoint where direct farmer procurement raises farmer share and reduces distribution loss.",
     disclaimer:
       "Note: Market observations reflect Dec 4–5, 2026 (Satmail–Barinagar, Jashore & Dhaka) plus DAM retail benchmarks and historical FY2024–25 BBS harvest-time farmer prices. Current crop-by-crop grower prices are never fabricated where DAM daily reports do not expose them.",
     threePricesTitle: "Three Price Tiers in Bangladesh",
@@ -1035,7 +1134,7 @@ export const PRICE_ANALYSIS_TEXT = {
       "Price at which traders, faria, and আড়তদার transact in district and city wholesale markets.",
     tier3Title: "3. Retail Price (খুচরা বাজারদর)",
     tier3Desc:
-      "Consumer price at urban markets and grocery shops—often 2× district wholesale for perishables.",
+      "Consumer price at urban markets and grocery shops, often 2× district wholesale for perishables.",
     calcTitle: "Farmer's Share & Direct Procurement Calculator",
     calcSub:
       "Measures Farmer's Share = (Farmgate / Retail) × 100 alongside Jashore–Dhaka 11-tonne truck freight (৳19,000–20,000) and spoilage loss.",
@@ -1050,7 +1149,7 @@ export const PRICE_ANALYSIS_TEXT = {
       "Practical crop directory in English and Bangla across vegetables, cereals (with DAM milled rice rates), pulses/oilseeds/spices, and fruits/cash crops.",
     bbsTitle: "Historical Farmer Harvest-Time Prices (BBS FY2024–25)",
     bbsSub:
-      "Compiled from Bangladesh National Research Foundation / BBS statistics—distinct from December 2026 short-supply retail prices.",
+      "Compiled from Bangladesh National Research Foundation / BBS statistics, distinct from December 2026 short-supply retail prices.",
     sourcesTitle: "Official Data Sources & Methodology",
     sourcesSub:
       "Verified against Department of Agricultural Marketing (DAM) Grower/Wholesale/Retail databases, BBS crop classifications, and December 2026 corridor reporting.",
@@ -1059,7 +1158,7 @@ export const PRICE_ANALYSIS_TEXT = {
     back: "বাজারে ফিরে যান",
     title: "বাংলাদেশের কৃষি পণ্যের খামার, পাইকারি ও খুচরা দরের বিশ্লেষণ",
     subtitle:
-      "কৃষক ক্ষেতে কত পান, আড়তে কত বিক্রি হয় আর শহরের বাজারে ক্রেতারা কত দেন—তার পরিষ্কার হিসাব। সরাসরি সংগ্রহে কোন ফসলে কৃষকের আয় সবচেয়ে বেশি বাড়বে তা এখান থেকে বোঝা যায়।",
+      "কৃষক ক্ষেতে কত পান, আড়তে কত বিক্রি হয় আর শহরের বাজারে ক্রেতারা কত দেন, তার পরিষ্কার হিসাব। সরাসরি সংগ্রহে কোন ফসলে কৃষকের আয় সবচেয়ে বেশি বাড়বে তা এখান থেকে বোঝা যায়।",
     disclaimer:
       "দ্রষ্টব্য: এখানে ৪–৫ ডিসেম্বর ২০২৬-এর যশোর (সাতমাইল–বারিনগর) ও ঢাকার বাজারদর, কৃষি বিপণন অধিদপ্তরের (DAM) খুচরা দর এবং ২০২৪–২৫ অর্থবছরের বিবিএস কৃষক-দর ব্যবহার করা হয়েছে। সরকারি দৈনিক প্রতিবেদনে সরাসরি কৃষক-দর না থাকলে কোনো অনুমাননির্ভর সংখ্যা বসানো হয়নি।",
     threePricesTitle: "বাংলাদেশের বাজারে দামের তিনটি ধাপ",
@@ -1071,7 +1170,7 @@ export const PRICE_ANALYSIS_TEXT = {
       "উপজেলা ও শহরের পাইকারি আড়তে ফড়িয়া ও পাইকাররা যে দরে কেনাবেচা করেন।",
     tier3Title: "৩. খুচরা বাজারদর (Retail)",
     tier3Desc:
-      "শহরের কাঁচাবাজার ও মুদি দোকানে সাধারণ ক্রেতারা যে দামে কেনেন—তাজা সবজিতে যা প্রায়ই পাইকারির দ্বিগুণ হয়।",
+      "শহরের কাঁচাবাজার ও মুদি দোকানে সাধারণ ক্রেতারা যে দামে কেনেন, তাজা সবজিতে যা প্রায়ই পাইকারির দ্বিগুণ হয়।",
     calcTitle: "খুচরা দামের কত ভাগ কৃষক পান (হিসাবরক্ষক)",
     calcSub:
       "কৃষকের অংশ = (খামার-দর ÷ খুচরা দাম) × ১০০। সাথে যশোর–ঢাকা ১১ টন ট্রাক ভাড়া (৳১৯,০০০–২০,০০০) ও পচন ক্ষতি দেখুন।",
@@ -1086,7 +1185,7 @@ export const PRICE_ANALYSIS_TEXT = {
       "শাকসবজি, চাল-গম, ডাল-তৈলবীজ-মসলা এবং ফল ও অর্থকরী ফসলের বাংলা-ইংরেজি তালিকা ও ডিএএম বাজারদর।",
     bbsTitle: "ফসল তোলার সময়ের ঐতিহাসিক কৃষক দর (বিবিএস ২০২৪–২৫)",
     bbsSub:
-      "বিবিএস/এনআরএফ পরিসংখ্যান অনুযায়ী আগের মৌসুমের খামার দর—ডিসেম্বর ২০২৬-এর ঘাটতির খুচরা দরের চেয়ে আলাদা।",
+      "বিবিএস/এনআরএফ পরিসংখ্যান অনুযায়ী আগের মৌসুমের খামার দর, যা ডিসেম্বর ২০২৬-এর ঘাটতির খুচরা দরের চেয়ে আলাদা।",
     sourcesTitle: "তথ্যসূত্র ও হিসাবের নিয়ম",
     sourcesSub:
       "কৃষি বিপণন অধিদপ্তর (DAM), বাংলাদেশ পরিসংখ্যান ব্যুরো (BBS) এবং ডিসেম্বর ২০২৬-এর মাঠ পর্যায়ের বাজার প্রতিবেদন।",

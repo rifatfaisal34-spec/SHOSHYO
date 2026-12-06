@@ -13,18 +13,40 @@ export function SiteHeader() {
     useMarketplace();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const isHomePage = pathname === "/";
-  const isInputsPage = pathname === "/inputs";
-  const isPricesPage = pathname === "/prices";
-  const isAdvisoryPage = pathname === "/advisory";
-  const isSellPage = pathname === "/sell";
-  const isPilotPage = pathname === "/pilot";
   const t = UI_TEXT[lang];
+
+  const navItems = [
+    {
+      href: "/",
+      label: t.nav.marketplace,
+      active: pathname === "/" || pathname === "/inputs",
+    },
+    {
+      href: "/prices",
+      label: t.nav.prices,
+      active: pathname === "/prices",
+    },
+    {
+      href: "/sell",
+      label: t.nav.sell,
+      active: pathname === "/sell",
+    },
+    {
+      href: "/advisory",
+      label: t.nav.advisory,
+      active: pathname === "/advisory",
+    },
+    {
+      href: "/pilot",
+      label: t.nav.pilot,
+      active: pathname === "/pilot",
+    },
+  ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/90 bg-[#FAF9F6]/95 backdrop-blur-sm">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-6 py-3.5">
-        {/* Zone 1: Brand Wordmark */}
+        {/* Brand Wordmark */}
         <Link
           href="/"
           className="font-[family-name:var(--font-display)] text-xl font-bold tracking-tight text-zinc-900 whitespace-nowrap shrink-0"
@@ -32,62 +54,28 @@ export function SiteHeader() {
           {t.brand}
         </Link>
 
-        {/* Zone 2: Dedicated multi-page navigation */}
+        {/* Single Clear 5-Item Navigation */}
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium text-zinc-600"
+          className="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium text-zinc-600"
         >
-          <Link
-            href="/"
-            className={`hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
-              isHomePage ? "text-[#1B4332] font-semibold underline" : ""
-            }`}
-          >
-            {t.nav.marketplace}
-          </Link>
-          <Link
-            href="/inputs"
-            className={`hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
-              isInputsPage ? "text-[#1B4332] font-semibold underline" : ""
-            }`}
-          >
-            {t.nav.inputs}
-          </Link>
-          <Link
-            href="/prices"
-            className={`hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
-              isPricesPage ? "text-[#1B4332] font-semibold underline" : ""
-            }`}
-          >
-            {t.nav.prices}
-          </Link>
-          <Link
-            href="/advisory"
-            className={`hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
-              isAdvisoryPage ? "text-[#1B4332] font-semibold underline" : ""
-            }`}
-          >
-            {t.nav.advisory}
-          </Link>
-          <Link
-            href="/sell"
-            className={`hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
-              isSellPage ? "text-[#1B4332] font-semibold underline" : ""
-            }`}
-          >
-            {t.nav.sell}
-          </Link>
-          <Link
-            href="/pilot"
-            className={`hover:text-zinc-950 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 ${
-              isPilotPage ? "text-[#1B4332] font-semibold underline" : ""
-            }`}
-          >
-            {t.nav.pilot}
-          </Link>
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={item.active ? "page" : undefined}
+              className={`rounded-lg px-3 py-2 transition-colors whitespace-nowrap shrink-0 ${
+                item.active
+                  ? "bg-[#1B4332]/10 font-semibold text-[#1B4332]"
+                  : "hover:bg-zinc-100 hover:text-zinc-950"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
-        {/* Zone 3: One-click Bangla translation + Primary Basket action */}
+        {/* Language Toggle & Basket */}
         <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
@@ -110,13 +98,14 @@ export function SiteHeader() {
           >
             <ShoppingBasket className="h-4 w-4" />
             <span>{t.nav.basket}</span>
-            <span className="font-mono tabular-nums">({totalBasketUnits})</span>
+            <span className="tabular-nums">({totalBasketUnits})</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen((v) => !v)}
             aria-label="Toggle navigation menu"
+            aria-expanded={isMobileMenuOpen}
             className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-700 md:hidden"
           >
             {isMobileMenuOpen ? (
@@ -131,50 +120,23 @@ export function SiteHeader() {
       {isMobileMenuOpen && (
         <nav
           aria-label="Mobile Navigation"
-          className="flex flex-wrap gap-x-6 gap-y-2 border-t border-zinc-200 bg-white px-6 py-3 text-sm font-medium text-zinc-700 md:hidden"
+          className="flex flex-col gap-1 border-t border-zinc-200 bg-white px-6 py-3 text-sm font-medium text-zinc-700 md:hidden"
         >
-          <Link
-            href="/"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="whitespace-nowrap"
-          >
-            {t.nav.marketplace}
-          </Link>
-          <Link
-            href="/inputs"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="whitespace-nowrap"
-          >
-            {t.nav.inputs}
-          </Link>
-          <Link
-            href="/prices"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="whitespace-nowrap"
-          >
-            {t.nav.prices}
-          </Link>
-          <Link
-            href="/advisory"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="whitespace-nowrap"
-          >
-            {t.nav.advisory}
-          </Link>
-          <Link
-            href="/sell"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="whitespace-nowrap"
-          >
-            {t.nav.sell}
-          </Link>
-          <Link
-            href="/pilot"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="whitespace-nowrap"
-          >
-            {t.nav.pilot}
-          </Link>
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={item.active ? "page" : undefined}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className={`rounded-lg px-3 py-2.5 transition-colors whitespace-nowrap ${
+                item.active
+                  ? "bg-[#1B4332]/10 font-semibold text-[#1B4332]"
+                  : "hover:bg-zinc-100"
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
       )}
     </header>

@@ -178,7 +178,7 @@ export function BasketDrawer() {
                 <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-zinc-900">
                   {t.title}
                 </h2>
-                <p className="font-mono text-xs tabular-nums text-zinc-500">
+                <p className="text-xs tabular-nums text-zinc-500">
                   {totals.count} {t.unitsSelected}
                 </p>
               </div>
@@ -220,25 +220,25 @@ export function BasketDrawer() {
                     </div>
                     <div className="flex justify-between">
                       <dt>{t.farmGateShare}</dt>
-                      <dd className="font-mono tabular-nums text-zinc-900">
+                      <dd className="tabular-nums text-zinc-900">
                         {formatBdt(confirmedOrder.farmGateTotalBdt)}
                       </dd>
                     </div>
                     <div className="flex justify-between">
                       <dt>{t.commissionShare}</dt>
-                      <dd className="font-mono tabular-nums text-zinc-900">
+                      <dd className="tabular-nums text-zinc-900">
                         {formatBdt(confirmedOrder.commissionTotalBdt)}
                       </dd>
                     </div>
                     <div className="flex justify-between">
                       <dt>{t.logisticsShare}</dt>
-                      <dd className="font-mono tabular-nums text-zinc-900">
+                      <dd className="tabular-nums text-zinc-900">
                         {formatBdt(confirmedOrder.logisticsTotalBdt)}
                       </dd>
                     </div>
                     <div className="flex justify-between border-t border-zinc-100 pt-2 text-sm font-semibold text-zinc-900">
                       <dt>{t.totalPayable}</dt>
-                      <dd className="font-mono tabular-nums">
+                      <dd className="tabular-nums">
                         {formatBdt(confirmedOrder.totalBdt)}
                       </dd>
                     </div>
@@ -276,10 +276,10 @@ export function BasketDrawer() {
                             className="rounded-xl border border-zinc-200 bg-white p-4"
                           >
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-mono font-semibold text-zinc-900">
+                              <span className="font-semibold text-zinc-900">
                                 #{ord.orderNumber} · {ord.createdAt}
                               </span>
-                              <span className="font-mono tabular-nums text-zinc-700">
+                              <span className="tabular-nums text-zinc-700">
                                 {formatBdt(ord.totalBdt)}
                               </span>
                             </div>
@@ -342,7 +342,7 @@ export function BasketDrawer() {
                               >
                                 <Minus className="h-3 w-3" />
                               </button>
-                              <span className="w-9 text-center font-mono text-xs font-medium tabular-nums text-zinc-900">
+                              <span className="w-9 text-center text-xs font-medium tabular-nums text-zinc-900">
                                 {qty}
                               </span>
                               <button
@@ -360,7 +360,7 @@ export function BasketDrawer() {
                               </button>
                             </div>
 
-                            <span className="font-mono text-sm font-semibold tabular-nums text-zinc-900">
+                            <span className="text-sm font-semibold tabular-nums text-zinc-900">
                               {formatBdt(pricing.discountedUnitBdt * qty)}
                             </span>
                           </div>
@@ -405,25 +405,25 @@ export function BasketDrawer() {
                   <dl className="space-y-2 border-t border-zinc-200 pt-4 text-sm">
                     <div className="flex justify-between text-zinc-600">
                       <dt>{t.farmGateShare}</dt>
-                      <dd className="font-mono tabular-nums text-zinc-900">
+                      <dd className="tabular-nums text-zinc-900">
                         {formatBdt(totals.farmGateBdt)}
                       </dd>
                     </div>
                     <div className="flex justify-between text-zinc-600">
                       <dt>{t.commissionShare}</dt>
-                      <dd className="font-mono tabular-nums text-zinc-900">
+                      <dd className="tabular-nums text-zinc-900">
                         {formatBdt(totals.commissionBdt)}
                       </dd>
                     </div>
                     <div className="flex justify-between text-zinc-600">
                       <dt>{t.logisticsShare}</dt>
-                      <dd className="font-mono tabular-nums text-zinc-900">
+                      <dd className="tabular-nums text-zinc-900">
                         {formatBdt(totals.logisticsBdt)}
                       </dd>
                     </div>
                     <div className="flex justify-between border-t border-zinc-200 pt-2 text-base font-semibold text-zinc-900">
                       <dt>{t.totalPayable}</dt>
-                      <dd className="font-mono tabular-nums text-[#1B4332]">
+                      <dd className="tabular-nums text-[#1B4332]">
                         {formatBdt(totals.totalBdt)}
                       </dd>
                     </div>
@@ -557,8 +557,8 @@ export function BasketDrawer() {
                         onChange={(e) => setDeliveryAddress(e.target.value)}
                         placeholder={
                           lang === "bn"
-                            ? "সাতমাথা বাজার, বগুড়া সদর"
-                            : "Satmatha Bazar, Bogura Sadar"
+                            ? "যেমন: মিরপুর ১০, ঢাকা / আগ্রাবাদ, চট্টগ্রাম"
+                            : "e.g. Mirpur 10, Dhaka / Agrabad, Chattogram"
                         }
                         className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:outline-none"
                       />

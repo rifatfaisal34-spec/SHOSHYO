@@ -15,7 +15,7 @@ import type { VisualKind } from "@/lib/marketplace-data";
 import { useMarketplace } from "./MarketplaceProvider";
 
 interface SafeMediaProps {
-  src?: StaticImageData;
+  src?: StaticImageData | string;
   alt: string;
   visualKind?: VisualKind;
   title?: string;
@@ -168,7 +168,7 @@ export function SafeMedia({
       >
         <div className="flex items-center justify-between text-xs font-medium tracking-wide text-zinc-600">
           <span className="uppercase">{subtitle || "Agri Solution"}</span>
-          <span className="font-mono tabular-nums text-zinc-500">
+          <span className="tabular-nums text-zinc-500">
             {copy.code}
           </span>
         </div>
@@ -184,7 +184,7 @@ export function SafeMedia({
 
         <div className="flex items-center justify-between border-t border-zinc-300/70 pt-3 text-xs text-zinc-600">
           <span>{copy.footLeft}</span>
-          <span className="font-mono tabular-nums">{copy.footRight}</span>
+          <span className="tabular-nums">{copy.footRight}</span>
         </div>
       </div>
     );

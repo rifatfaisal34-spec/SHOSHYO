@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
-import { ArrowLeft, Check, Plus, ShieldCheck } from "lucide-react";
+import { Check, Plus, ShieldCheck } from "lucide-react";
 import {
   IMPLEMENTATION_PHASES,
   formatBdt,
@@ -56,6 +55,7 @@ export function PilotOperationsView() {
 
   // 5. Record Pilot Transaction Form State
   const [txCrop, setTxCrop] = useState("");
+  const [txUpazila, setTxUpazila] = useState("");
   const [txSeller, setTxSeller] = useState("");
   const [txBuyer, setTxBuyer] = useState("");
   const [txGrossBdt, setTxGrossBdt] = useState("");
@@ -66,7 +66,7 @@ export function PilotOperationsView() {
   // 6. Log Primary Research Interview Form State
   const [interviewName, setInterviewName] = useState("");
   const [interviewRole, setInterviewRole] = useState("Vegetable Farmer");
-  const [interviewLocation, setInterviewLocation] = useState("Bogura Sadar");
+  const [interviewLocation, setInterviewLocation] = useState("");
   const [interviewQuote, setInterviewQuote] = useState("");
   const [interviewMetric, setInterviewMetric] = useState("");
   const [interviewNotice, setInterviewNotice] = useState<string | null>(null);
@@ -121,12 +121,12 @@ export function PilotOperationsView() {
       ? pickupMode === "shoshyo-van"
         ? "কৃষক ক্ষেতে ওজন ও ঝুড়ি সাজাবেন · শস্য ভ্যান পিকআপ, মান যাচাই ও ডেলিভারি করবে · বিলে ক্রেতা গাড়ি ভাড়া দেবেন"
         : pickupMode === "hub-dropoff"
-          ? "কৃষক বগুড়া সদর কেন্দ্রে পৌঁছে দেবেন · শস্য একসাথে বড় গাড়িতে পাঠাবে · খামার পিকআপের চেয়ে ৩৫% কম খরচ"
+          ? "কৃষক নিকটস্থ শস্য সংগ্রহ কেন্দ্রে পৌঁছে দেবেন · শস্য একসাথে বড় গাড়িতে পাঠাবে · খামার পিকআপের চেয়ে ৩৫% কম খরচ"
           : "ডিলার পার্টনার পরিবহনে সার-বীজ পাঠাবেন · কৃষক দলের সাথে ৫০/৫০ ভাড়া ভাগাভাগি"
       : pickupMode === "shoshyo-van"
         ? "Farmer weighs & crates at gate · SHOSHYO van picks up, inspects, & delivers · Buyer pays transport on invoice"
         : pickupMode === "hub-dropoff"
-          ? "Farmer delivers to Bogura Sadar hub · SHOSHYO consolidates regional trunk haul · Buyer saves 35% vs. farm-gate van"
+          ? "Farmer delivers to nearest SHOSHYO regional hub · SHOSHYO consolidates regional trunk haul · Buyer saves 35% vs. farm-gate van"
           : "Input Supplier dispatches bulk bags via partner carrier · Freight split 50/50 with farmer cluster";
     return {
       totalLotCostBdt,
@@ -207,9 +207,9 @@ export function PilotOperationsView() {
     ];
   }, [benchmarkLotGrossBdt, isBn]);
 
-  // Pilot Concentration Metrics
-  const boguraListings = useMemo(
-    () => listings.filter((l) => l.upazila === "Bogura Sadar"),
+  // National Coverage Metrics
+  const coveredDivisionsCount = useMemo(
+    () => new Set(listings.map((l) => l.division)).size,
     [listings]
   );
 
@@ -259,7 +259,7 @@ export function PilotOperationsView() {
     addPilotTransaction({
       id: `PLT-${nextNumber}`,
       date: new Date().toISOString().slice(0, 10),
-      upazila: "Bogura Sadar",
+      upazila: txUpazila.trim() || "Nationwide Hub",
       cropOrInput: txCrop.trim(),
       sellerName: txSeller.trim(),
       buyerName: txBuyer.trim(),
@@ -274,6 +274,7 @@ export function PilotOperationsView() {
         "Digital scale & Grade A inspection passed; bKash pickup settlement completed.",
     });
     setTxCrop("");
+    setTxUpazila("");
     setTxSeller("");
     setTxBuyer("");
     setTxGrossBdt("");
@@ -292,7 +293,7 @@ export function PilotOperationsView() {
       id: `q-custom-${Date.now()}`,
       speaker: interviewName.trim(),
       role: interviewRole,
-      location: interviewLocation.trim() || "Bogura Sadar",
+      location: interviewLocation.trim() || "Bangladesh",
       quote: interviewQuote.trim(),
       metricTakeaway:
         interviewMetric.trim() || "Field interview logged during active pilot",
@@ -310,14 +311,7 @@ export function PilotOperationsView() {
       <main className="mx-auto max-w-[1200px] px-6 py-10 lg:py-14">
         {/* Top Context */}
         <div className="border-b border-zinc-200 pb-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{t.back}</span>
-          </Link>
-          <h1 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-zinc-900 [text-wrap:balance]">
+          <h1 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-zinc-900 [text-wrap:balance]">
             {t.title}
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-600">
@@ -325,7 +319,7 @@ export function PilotOperationsView() {
           </p>
         </div>
 
-        {/* 1. Bogura Sadar Pilot Entry KPIs & 5-Phase Implementation Roadmap */}
+        {/* 1. National Supply KPIs & 5-Phase Implementation Roadmap */}
         <section className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="rounded-xl border border-zinc-200 bg-white p-6 lg:col-span-5">
             <h2 className="font-[family-name:var(--font-display)] text-lg font-semibold text-zinc-900">
@@ -337,17 +331,18 @@ export function PilotOperationsView() {
               <div>
                 <div className="flex items-center justify-between text-xs font-medium">
                   <span className="text-zinc-700">
-                    {isBn ? pbn.listingsOnboarded : "Bogura Sadar Listings Onboarded"}
+                    {isBn ? pbn.listingsOnboarded : "Nationwide Listings Active"}
                   </span>
-                  <span className="font-mono tabular-nums text-[#1B4332]">
-                    {boguraListings.length} / {isBn ? pbn.target10 : "10 target"}
+                  <span className="tabular-nums text-[#1B4332]">
+                    {listings.length} · {coveredDivisionsCount} /{" "}
+                    {isBn ? "৮ বিভাগ" : "8 divisions"}
                   </span>
                 </div>
                 <div className="mt-1.5 h-2 w-full overflow-hidden rounded-sm bg-zinc-100">
                   <div
                     className="h-full bg-[#1B4332] transition-all"
                     style={{
-                      width: `${Math.min(100, (boguraListings.length / 10) * 100)}%`,
+                      width: `${Math.min(100, (coveredDivisionsCount / 8) * 100)}%`,
                     }}
                   />
                 </div>
@@ -358,7 +353,7 @@ export function PilotOperationsView() {
                   <span className="text-zinc-700">
                     {isBn ? pbn.activeBuyers : "Active Verified Buyers in Pilot"}
                   </span>
-                  <span className="font-mono tabular-nums text-[#1B4332]">
+                  <span className="tabular-nums text-[#1B4332]">
                     {uniqueActiveBuyers} / {isBn ? pbn.target3 : "3 target"}
                   </span>
                 </div>
@@ -377,7 +372,7 @@ export function PilotOperationsView() {
                   <div className="text-xs text-zinc-500">
                     {isBn ? pbn.pilotGmv : "Pilot GMV"}
                   </div>
-                  <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-zinc-900">
+                  <div className="mt-0.5 text-sm font-semibold tabular-nums text-zinc-900">
                     {formatBdt(pilotTotals.gmv)}
                   </div>
                 </div>
@@ -385,7 +380,7 @@ export function PilotOperationsView() {
                   <div className="text-xs text-zinc-500">
                     {isBn ? pbn.commissionRev : "Commission Rev"}
                   </div>
-                  <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[#1B4332]">
+                  <div className="mt-0.5 text-sm font-semibold tabular-nums text-[#1B4332]">
                     {formatBdt(pilotTotals.commission)}
                   </div>
                 </div>
@@ -393,7 +388,7 @@ export function PilotOperationsView() {
                   <div className="text-xs text-zinc-500">
                     {isBn ? pbn.logisticsCost : "Logistics Cost"}
                   </div>
-                  <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-zinc-900">
+                  <div className="mt-0.5 text-sm font-semibold tabular-nums text-zinc-900">
                     {formatBdt(pilotTotals.logistics)}
                   </div>
                 </div>
@@ -444,7 +439,7 @@ export function PilotOperationsView() {
                           ? `ধাপ ${activePhase.phaseNumber}: ${bnPhase?.title ?? activePhase.title}`
                           : `Phase ${activePhase.phaseNumber}: ${activePhase.title}`}
                       </h3>
-                      <span className="font-mono text-xs font-medium text-[#1B4332]">
+                      <span className="text-xs font-medium text-[#1B4332]">
                         {isBn
                           ? `${pbn.status}: ${bnPhase?.status ?? activePhase.status}`
                           : `Status: ${activePhase.status}`}
@@ -461,7 +456,7 @@ export function PilotOperationsView() {
                         </li>
                       ))}
                     </ul>
-                    <p className="mt-4 border-t border-zinc-100 pt-3 font-mono text-xs text-zinc-500">
+                    <p className="mt-4 border-t border-zinc-100 pt-3 text-xs text-zinc-500">
                       {isBn
                         ? `${pbn.exitGate}: ${bnPhase?.exitGate ?? activePhase.exitGate}`
                         : `Exit Gate: ${activePhase.exitGate}`}
@@ -489,7 +484,7 @@ export function PilotOperationsView() {
                   className="flex justify-between text-xs font-medium text-zinc-700"
                 >
                   <span>{isBn ? pbn.monthlyOpex : "Monthly Operating Expenses"}</span>
-                  <span className="font-mono tabular-nums text-zinc-900">
+                  <span className="tabular-nums text-zinc-900">
                     {formatBdt(monthlyOpexBdt)}
                   </span>
                 </label>
@@ -516,7 +511,7 @@ export function PilotOperationsView() {
                   className="flex justify-between text-xs font-medium text-zinc-700"
                 >
                   <span>{isBn ? pbn.avgLotVal : "Average Lot Value"}</span>
-                  <span className="font-mono tabular-nums text-zinc-900">
+                  <span className="tabular-nums text-zinc-900">
                     {formatBdt(avgLotValueBdt)}
                   </span>
                 </label>
@@ -582,7 +577,7 @@ export function PilotOperationsView() {
                 <div className="text-xs text-zinc-500">
                   {isBn ? pbn.commRate : "Commission Rate"}
                 </div>
-                <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-zinc-900">
+                <div className="mt-1 text-lg font-semibold tabular-nums text-zinc-900">
                   {economics.effectiveRatePct}%
                 </div>
               </div>
@@ -590,7 +585,7 @@ export function PilotOperationsView() {
                 <div className="text-xs text-zinc-500">
                   {isBn ? pbn.netRevLot : "Net Rev / Lot"}
                 </div>
-                <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#1B4332]">
+                <div className="mt-1 text-lg font-semibold tabular-nums text-[#1B4332]">
                   {formatBdt(economics.totalRevenuePerLot)}
                 </div>
               </div>
@@ -598,10 +593,10 @@ export function PilotOperationsView() {
                 <div className="text-xs text-zinc-500">
                   {isBn ? pbn.breakEvenLots : "Break-Even Lots/Mo"}
                 </div>
-                <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-zinc-900">
+                <div className="mt-1 text-lg font-semibold tabular-nums text-zinc-900">
                   {economics.breakEvenLotsMonthly.toLocaleString("en-US")}
                 </div>
-                <div className="font-mono text-[11px] tabular-nums text-zinc-500">
+                <div className="text-[11px] tabular-nums text-zinc-500">
                   ~{economics.breakEvenLotsDaily}{" "}
                   {isBn ? pbn.lotsPerDay : "lots/day"}
                 </div>
@@ -610,7 +605,7 @@ export function PilotOperationsView() {
                 <div className="text-xs text-zinc-500">
                   {isBn ? pbn.breakEvenGmv : "Break-Even GMV"}
                 </div>
-                <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-zinc-900">
+                <div className="mt-1 text-lg font-semibold tabular-nums text-zinc-900">
                   {formatBdt(economics.breakEvenGmvMonthly)}
                 </div>
               </div>
@@ -673,7 +668,7 @@ export function PilotOperationsView() {
                     onChange={(e) =>
                       setLotWeightKg(Math.max(20, Number(e.target.value) || 20))
                     }
-                    className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
+                    className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -692,7 +687,7 @@ export function PilotOperationsView() {
                     onChange={(e) =>
                       setDistanceKm(Math.max(2, Number(e.target.value) || 2))
                     }
-                    className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
+                    className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
                   />
                 </div>
               </div>
@@ -705,13 +700,13 @@ export function PilotOperationsView() {
                     ? pbn.estPerLot
                     : "Estimated Cost Per Agricultural Lot"}
                 </span>
-                <span className="font-mono text-xl font-semibold tabular-nums text-[#1B4332]">
+                <span className="text-xl font-semibold tabular-nums text-[#1B4332]">
                   {formatBdt(logisticsEstimate.totalLotCostBdt)}
                 </span>
               </div>
               <div className="mt-1 flex items-baseline justify-between text-xs text-zinc-500">
                 <span>{isBn ? pbn.unitFreight : "Unit Freight Rate"}</span>
-                <span className="font-mono tabular-nums">
+                <span className="tabular-nums">
                   {formatBdt(logisticsEstimate.costPerKgBdt)} / kg
                 </span>
               </div>
@@ -750,7 +745,7 @@ export function PilotOperationsView() {
                     Math.max(1000, Number(e.target.value) || 2000)
                   )
                 }
-                className="h-9 w-28 rounded-lg border border-zinc-300 bg-white px-3 font-mono text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
+                className="h-9 w-28 rounded-lg border border-zinc-300 bg-white px-3 text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
               />
             </div>
           </div>
@@ -785,10 +780,10 @@ export function PilotOperationsView() {
                     <td className="px-4 py-3.5 text-xs text-zinc-600">
                       {row.commissionOrCut}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono text-sm font-semibold tabular-nums text-[#1B4332]">
+                    <td className="px-4 py-3.5 text-right text-sm font-semibold tabular-nums text-[#1B4332]">
                       {formatBdt(row.farmerNetBdt)}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono text-xs tabular-nums text-zinc-800">
+                    <td className="px-4 py-3.5 text-right text-xs tabular-nums text-zinc-800">
                       {row.netPct}%
                     </td>
                     <td className="px-4 py-3.5 text-xs text-zinc-600">
@@ -812,7 +807,7 @@ export function PilotOperationsView() {
 
               <div className="mt-6 grid grid-cols-2 gap-6 border-y border-zinc-200 py-5 sm:grid-cols-4">
                 <div>
-                  <div className="font-mono text-xl font-semibold tabular-nums text-zinc-900">
+                  <div className="text-xl font-semibold tabular-nums text-zinc-900">
                     18 + 10
                   </div>
                   <div className="mt-1 text-xs text-zinc-500">
@@ -822,7 +817,7 @@ export function PilotOperationsView() {
                   </div>
                 </div>
                 <div>
-                  <div className="font-mono text-xl font-semibold tabular-nums text-[#1B4332]">
+                  <div className="text-xl font-semibold tabular-nums text-[#1B4332]">
                     83%
                   </div>
                   <div className="mt-1 text-xs text-zinc-500">
@@ -832,7 +827,7 @@ export function PilotOperationsView() {
                   </div>
                 </div>
                 <div>
-                  <div className="font-mono text-xl font-semibold tabular-nums text-zinc-900">
+                  <div className="text-xl font-semibold tabular-nums text-zinc-900">
                     78%
                   </div>
                   <div className="mt-1 text-xs text-zinc-500">
@@ -842,7 +837,7 @@ export function PilotOperationsView() {
                   </div>
                 </div>
                 <div>
-                  <div className="font-mono text-xl font-semibold tabular-nums text-zinc-900">
+                  <div className="text-xl font-semibold tabular-nums text-zinc-900">
                     90%
                   </div>
                   <div className="mt-1 text-xs text-zinc-500">
@@ -870,7 +865,7 @@ export function PilotOperationsView() {
                           {bnQ ? bnQ.role : q.role} ·{" "}
                           {bnQ ? bnQ.location : q.location}
                         </span>
-                        <span className="font-mono text-[#1B4332]">
+                        <span className="text-[#1B4332]">
                           {bnQ ? bnQ.metricTakeaway : q.metricTakeaway}
                         </span>
                       </footer>
@@ -949,7 +944,12 @@ export function PilotOperationsView() {
                         type="text"
                         value={interviewLocation}
                         onChange={(e) => setInterviewLocation(e.target.value)}
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-xs text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
+                        placeholder={
+                          isBn
+                            ? "যেমন: যশোর, কুমিল্লা, সিলেট"
+                            : "e.g. Jashore, Cumilla, Sylhet"
+                        }
+                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                       />
                     </div>
                   </div>
@@ -1044,7 +1044,7 @@ export function PilotOperationsView() {
                       return (
                         <tr key={tx.id} className="align-top hover:bg-[#FAF9F6]/70">
                           <td className="px-4 py-3.5">
-                            <div className="font-mono font-semibold text-zinc-900">
+                            <div className="font-semibold text-zinc-900">
                               {tx.id} · {tx.date} · {tx.upazila}
                             </div>
                             <div className="mt-0.5 font-medium text-zinc-800">
@@ -1054,16 +1054,16 @@ export function PilotOperationsView() {
                               {tx.sellerName} → {tx.buyerName}
                             </div>
                           </td>
-                          <td className="px-4 py-3.5 text-right font-mono tabular-nums text-zinc-900">
+                          <td className="px-4 py-3.5 text-right tabular-nums text-zinc-900">
                             {formatBdt(tx.grossValueBdt)}
                           </td>
-                          <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[#1B4332]">
+                          <td className="px-4 py-3.5 text-right tabular-nums text-[#1B4332]">
                             {formatBdt(tx.commissionRevenueBdt)}
                             <div className="text-[11px] text-zinc-500">
                               ({tx.commissionRatePct}%)
                             </div>
                           </td>
-                          <td className="px-4 py-3.5 text-right font-mono tabular-nums text-zinc-700">
+                          <td className="px-4 py-3.5 text-right tabular-nums text-zinc-700">
                             {formatBdt(tx.logisticsCostBdt)}
                           </td>
                           <td className="px-4 py-3.5 text-zinc-600">
@@ -1119,6 +1119,26 @@ export function PilotOperationsView() {
                   </div>
                   <div>
                     <label
+                      htmlFor="tx-upazila"
+                      className="block text-xs font-medium text-zinc-700"
+                    >
+                      {isBn ? pbn.upazilaMarket : "Upazila / District"}
+                    </label>
+                    <input
+                      id="tx-upazila"
+                      type="text"
+                      value={txUpazila}
+                      onChange={(e) => setTxUpazila(e.target.value)}
+                      placeholder={
+                        isBn
+                          ? "যেমন: যশোর সদর / গাজীপুর"
+                          : "e.g. Jashore Sadar / Cumilla"
+                      }
+                      className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label
                       htmlFor="tx-seller"
                       className="block text-xs font-medium text-zinc-700"
                     >
@@ -1129,8 +1149,8 @@ export function PilotOperationsView() {
                       type="text"
                       value={txSeller}
                       onChange={(e) => setTxSeller(e.target.value)}
-                      placeholder="e.g. Bogura Growers Collective"
-                      className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
+                      placeholder="e.g. Padma Growers Collective"
+                      className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                     />
                   </div>
                   <div>
@@ -1164,7 +1184,7 @@ export function PilotOperationsView() {
                         value={txGrossBdt}
                         onChange={(e) => setTxGrossBdt(e.target.value)}
                         placeholder="9000"
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
+                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                       />
                     </div>
                     <div>
@@ -1181,7 +1201,7 @@ export function PilotOperationsView() {
                         value={txLogisticsBdt}
                         onChange={(e) => setTxLogisticsBdt(e.target.value)}
                         placeholder="320"
-                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
+                        className="mt-1 h-10 w-full rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-sm tabular-nums text-zinc-900 focus:border-[#1B4332] focus:bg-white focus:outline-none"
                       />
                     </div>
                   </div>

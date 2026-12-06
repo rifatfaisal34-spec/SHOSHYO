@@ -3,10 +3,9 @@
 @theme inline {
   --font-noto-sans: "Noto Sans";
   --font-noto-bengali: "Noto Sans Bengali";
-  --font-ibm-plex-mono: "IBM Plex Mono";
   --font-display: "Noto Sans", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Noto Sans", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "IBM Plex Mono", "Noto Sans Bengali", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "Noto Sans", "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 @layer base {

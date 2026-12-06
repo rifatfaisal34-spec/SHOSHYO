@@ -1,10 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft,
-  ArrowRight,
   Download,
   Plus,
   Search,
@@ -75,7 +72,7 @@ export function PriceAnalysisView() {
   const [newCat, setNewCat] = useState<MacroCategory>(
     "Vegetables & Tuber Crops"
   );
-  const [newDistrict, setNewDistrict] = useState("Bogura Sadar");
+  const [newDistrict, setNewDistrict] = useState("");
   const [newSeason, setNewSeason] = useState("Rabi (Nov–Feb)");
   const [newFarmgate, setNewFarmgate] = useState("");
   const [newLocalWholesale, setNewLocalWholesale] = useState("");
@@ -165,8 +162,8 @@ export function PriceAnalysisView() {
       cropEn: newCropEn.trim(),
       cropBn: newCropBn.trim() || newCropEn.trim(),
       category: newCat,
-      districtEn: newDistrict.trim() || "Bogura Sadar",
-      districtBn: newDistrict.trim() || "বগুড়া সদর",
+      districtEn: newDistrict.trim() || "Dhaka",
+      districtBn: newDistrict.trim() || "ঢাকা",
       harvestSeasonEn: newSeason.trim() || "Rabi",
       harvestSeasonBn: newSeason.trim() || "রবি",
       unit: "kg",
@@ -259,14 +256,7 @@ export function PriceAnalysisView() {
       <main className="mx-auto max-w-[1200px] px-6 py-10 lg:py-14">
         {/* Header */}
         <div className="border-b border-zinc-200 pb-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{t.back}</span>
-          </Link>
-          <h1 className="mt-3 max-w-4xl font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-zinc-900 [text-wrap:balance]">
+          <h1 className="max-w-4xl font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-zinc-900 [text-wrap:balance]">
             {t.title}
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-600">
@@ -329,7 +319,7 @@ export function PriceAnalysisView() {
                       ? "কৃষক পর্যায়ের দাম (৳/কেজি)"
                       : "Farmgate Price (BDT/kg)"}
                   </span>
-                  <span className="font-mono tabular-nums text-[#1B4332]">
+                  <span className="tabular-nums text-[#1B4332]">
                     {formatBdt(simFarmgate)} / {isBn ? "কেজি" : "kg"}
                   </span>
                 </label>
@@ -355,7 +345,7 @@ export function PriceAnalysisView() {
                       ? "ঢাকা খুচরা বাজারদর (৳/কেজি)"
                       : "Urban Retail Price (BDT/kg)"}
                   </span>
-                  <span className="font-mono tabular-nums text-zinc-900">
+                  <span className="tabular-nums text-zinc-900">
                     {formatBdt(simRetail)} / {isBn ? "কেজি" : "kg"}
                   </span>
                 </label>
@@ -381,7 +371,7 @@ export function PriceAnalysisView() {
                       ? "১১-টন ট্রাক ভাড়া ও টোল (যশোর → ঢাকা)"
                       : "11-Tonne Truck Freight & Tolls (Jashore → Dhaka)"}
                   </span>
-                  <span className="font-mono tabular-nums text-zinc-900">
+                  <span className="tabular-nums text-zinc-900">
                     {formatBdt(simTruckCost)} ({formatBdt(simResults.transportPerKg)}/kg)
                   </span>
                 </label>
@@ -403,7 +393,7 @@ export function PriceAnalysisView() {
                 <div className="text-xs text-zinc-500">
                   {isBn ? "কৃষকের অংশ" : "Farmer's Share"}
                 </div>
-                <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#1B4332]">
+                <div className="mt-1 text-2xl font-semibold tabular-nums text-[#1B4332]">
                   {simResults.farmerSharePct}%
                 </div>
                 <div className="text-[11px] text-zinc-500">
@@ -415,7 +405,7 @@ export function PriceAnalysisView() {
                 <div className="text-xs text-zinc-500">
                   {isBn ? "খামার–খুচরা ব্যবধান" : "Farmgate–Retail Gap"}
                 </div>
-                <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-zinc-900">
+                <div className="mt-1 text-2xl font-semibold tabular-nums text-zinc-900">
                   {formatBdt(simResults.gapBdt)}
                 </div>
                 <div className="text-[11px] text-zinc-500">
@@ -426,7 +416,7 @@ export function PriceAnalysisView() {
                 <div className="text-xs text-zinc-500">
                   {isBn ? "শস্য সরাসরি সংগ্রহ" : "SHOSHYO Direct Share"}
                 </div>
-                <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#1B4332]">
+                <div className="mt-1 text-2xl font-semibold tabular-nums text-[#1B4332]">
                   {simResults.directFarmerSharePct}%
                 </div>
                 <div className="text-[11px] text-zinc-500">
@@ -447,7 +437,7 @@ export function PriceAnalysisView() {
             <p className="mt-1 text-xs text-zinc-500">
               {isBn
                 ? "ডিসেম্বর ২০২৬-এ শিম যশোর পাইকারিতে ৳৫০/কেজি থেকে ঢাকায় ৳১০০–১৪০/কেজি (+১০০–১৮০%) হয়েছে।"
-                : "Country beans (শিম) jumped from ৳50/kg in Jashore (4 Dec) to ৳100–140/kg in Dhaka (5 Dec) — a 100–180% gap across stages."}
+                : "Country beans (শিম) jumped from ৳50/kg in Jashore (4 Dec) to ৳100–140/kg in Dhaka (5 Dec), a 100–180% gap across stages."}
             </p>
 
             <ol className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -456,7 +446,7 @@ export function PriceAnalysisView() {
                   key={s.step}
                   className="border-b border-zinc-100 pb-3 text-xs"
                 >
-                  <div className="font-mono text-[11px] text-zinc-400">
+                  <div className="text-[11px] text-zinc-400">
                     {isBn ? `ধাপ ${s.step}` : `Stage ${s.step}`}
                   </div>
                   <div className="mt-0.5 font-semibold text-zinc-900">
@@ -510,7 +500,7 @@ export function PriceAnalysisView() {
                           ? `${row.cropBn} (${row.cropEn})`
                           : `${row.cropEn} (${row.cropBn})`}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#1B4332]">
+                      <td className="px-4 py-3 text-right tabular-nums text-[#1B4332]">
                         {isBn && row.jashoreNoteBn
                           ? row.jashoreNoteBn
                           : row.jashoreNoteEn
@@ -519,7 +509,7 @@ export function PriceAnalysisView() {
                               ? `৳${row.jashoreWholesaleMin}`
                               : `৳${row.jashoreWholesaleMin}–${row.jashoreWholesaleMax}`}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-900">
+                      <td className="px-4 py-3 text-right tabular-nums text-zinc-900">
                         {isBn && row.dhakaNoteBn
                           ? row.dhakaNoteBn
                           : row.dhakaNoteEn
@@ -528,7 +518,7 @@ export function PriceAnalysisView() {
                               ? `৳${row.dhakaRetailMin}–${row.dhakaRetailMax}`
                               : "Varies"}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-600">
+                      <td className="px-4 py-3 text-right tabular-nums text-zinc-600">
                         {row.spreadPctLabel}
                       </td>
                     </tr>
@@ -557,7 +547,7 @@ export function PriceAnalysisView() {
                           ? `${row.productBn} (${row.productEn})`
                           : `${row.productEn} (${row.productBn})`}
                       </td>
-                      <td className="px-4 py-2.5 text-right font-mono font-semibold tabular-nums text-zinc-900">
+                      <td className="px-4 py-2.5 text-right font-semibold tabular-nums text-zinc-900">
                         ৳{row.retailMin}–{row.retailMax} /{" "}
                         {isBn ? row.unitBn : row.unitEn}
                       </td>
@@ -679,7 +669,7 @@ export function PriceAnalysisView() {
                   const sharePct =
                     r.farmgateBdt !== null && r.retailBdt
                       ? ((r.farmgateBdt / r.retailBdt) * 100).toFixed(1)
-                      : "—";
+                      : "-";
                   const diff =
                     r.farmgateBdt !== null && r.retailBdt !== null
                       ? r.retailBdt - r.farmgateBdt
@@ -710,42 +700,42 @@ export function PriceAnalysisView() {
                         </div>
                       </td>
                       <td className="px-3.5 py-3 text-right">
-                        <div className="font-mono font-semibold tabular-nums text-[#1B4332]">
-                          {r.farmgateBdt !== null ? `৳${r.farmgateBdt}` : "—"}
+                        <div className="font-semibold tabular-nums text-[#1B4332]">
+                          {r.farmgateBdt !== null ? `৳${r.farmgateBdt}` : "-"}
                         </div>
                         <div className="mt-0.5 max-w-[140px] ml-auto text-[10px] text-zinc-400">
                           {isBn ? r.farmgateSourceNoteBn : r.farmgateSourceNoteEn}
                         </div>
                       </td>
-                      <td className="px-3.5 py-3 text-right font-mono tabular-nums text-zinc-800">
+                      <td className="px-3.5 py-3 text-right tabular-nums text-zinc-800">
                         {r.localWholesaleBdt !== null
                           ? `৳${r.localWholesaleBdt}`
-                          : "—"}
+                          : "-"}
                       </td>
-                      <td className="px-3.5 py-3 text-right font-mono tabular-nums text-zinc-800">
+                      <td className="px-3.5 py-3 text-right tabular-nums text-zinc-800">
                         {r.dhakaWholesaleBdt !== null
                           ? `৳${r.dhakaWholesaleBdt}`
-                          : "—"}
+                          : "-"}
                       </td>
                       <td className="px-3.5 py-3 text-right">
-                        <div className="font-mono font-semibold tabular-nums text-zinc-900">
-                          {r.retailBdt !== null ? `৳${r.retailBdt}` : "—"}
+                        <div className="font-semibold tabular-nums text-zinc-900">
+                          {r.retailBdt !== null ? `৳${r.retailBdt}` : "-"}
                         </div>
                         <div className="text-[10px] text-zinc-500">
                           {r.retailRangeLabel}
                         </div>
                       </td>
-                      <td className="px-3.5 py-3 text-right font-mono tabular-nums text-zinc-700">
+                      <td className="px-3.5 py-3 text-right tabular-nums text-zinc-700">
                         ৳{r.transportCostPerKgBdt.toFixed(2)}
                       </td>
-                      <td className="px-3.5 py-3 text-right font-mono tabular-nums text-zinc-700">
+                      <td className="px-3.5 py-3 text-right tabular-nums text-zinc-700">
                         {r.spoilagePct}%
                       </td>
-                      <td className="px-3.5 py-3 text-right font-mono font-semibold tabular-nums text-[#1B4332]">
-                        {sharePct !== "—" ? `${sharePct}%` : "—"}
+                      <td className="px-3.5 py-3 text-right font-semibold tabular-nums text-[#1B4332]">
+                        {sharePct !== "-" ? `${sharePct}%` : "-"}
                       </td>
-                      <td className="px-3.5 py-3 text-right font-mono tabular-nums text-zinc-900">
-                        {diff !== null ? `৳${diff.toFixed(1)}` : "—"}
+                      <td className="px-3.5 py-3 text-right tabular-nums text-zinc-900">
+                        {diff !== null ? `৳${diff.toFixed(1)}` : "-"}
                       </td>
                     </tr>
                   );
@@ -818,7 +808,7 @@ export function PriceAnalysisView() {
                 value={newFarmgate}
                 onChange={(e) => setNewFarmgate(e.target.value)}
                 placeholder={isBn ? "খামার-মূল্য (৳/কেজি)" : "Farmgate ৳/kg"}
-                className="h-10 rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
+                className="h-10 rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
               />
               <input
                 type="number"
@@ -826,7 +816,7 @@ export function PriceAnalysisView() {
                 value={newLocalWholesale}
                 onChange={(e) => setNewLocalWholesale(e.target.value)}
                 placeholder={isBn ? "স্থানীয় আড়ত (৳)" : "Local wholesale ৳"}
-                className="h-10 rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
+                className="h-10 rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
               />
               <input
                 type="number"
@@ -834,7 +824,7 @@ export function PriceAnalysisView() {
                 value={newDhakaWholesale}
                 onChange={(e) => setNewDhakaWholesale(e.target.value)}
                 placeholder={isBn ? "ঢাকা পাইকারি (৳)" : "Dhaka wholesale ৳"}
-                className="h-10 rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
+                className="h-10 rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
               />
               <input
                 type="number"
@@ -842,7 +832,7 @@ export function PriceAnalysisView() {
                 value={newRetail}
                 onChange={(e) => setNewRetail(e.target.value)}
                 placeholder={isBn ? "খুচরা দাম (৳/কেজি)" : "Retail ৳/kg"}
-                className="h-10 rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
+                className="h-10 rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
               />
               <input
                 type="number"
@@ -850,7 +840,7 @@ export function PriceAnalysisView() {
                 value={newTransportKg}
                 onChange={(e) => setNewTransportKg(e.target.value)}
                 placeholder={isBn ? "পরিবহন ৳/কেজি" : "Transport ৳/kg"}
-                className="h-10 rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
+                className="h-10 rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
               />
               <input
                 type="number"
@@ -858,7 +848,7 @@ export function PriceAnalysisView() {
                 value={newSpoilagePct}
                 onChange={(e) => setNewSpoilagePct(e.target.value)}
                 placeholder={isBn ? "পচন %" : "Spoilage %"}
-                className="h-10 rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 font-mono text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
+                className="h-10 rounded-lg border border-zinc-300 bg-[#FAF9F6] px-3 text-xs tabular-nums text-zinc-900 focus:border-[#1B4332] focus:outline-none"
               />
               <button
                 type="submit"
@@ -966,7 +956,7 @@ export function PriceAnalysisView() {
                         <td className="py-2 font-medium text-zinc-900">
                           {isBn ? r.productBn : r.productEn}
                         </td>
-                        <td className="py-2 text-right font-mono font-semibold tabular-nums text-[#1B4332]">
+                        <td className="py-2 text-right font-semibold tabular-nums text-[#1B4332]">
                           ৳{r.retailMin}–{r.retailMax} /{" "}
                           {isBn ? r.unitBn : r.unitEn}
                         </td>
@@ -1000,7 +990,7 @@ export function PriceAnalysisView() {
                       <span className="font-medium text-zinc-800">
                         {isBn ? r.productBn : r.productEn}
                       </span>
-                      <span className="font-mono font-semibold tabular-nums text-zinc-900">
+                      <span className="font-semibold tabular-nums text-zinc-900">
                         ৳{r.retailMin}–{r.retailMax}
                       </span>
                     </div>
@@ -1030,7 +1020,7 @@ export function PriceAnalysisView() {
                       ? `${row.cropBn} (${row.cropEn})`
                       : `${row.cropEn} (${row.cropBn})`}
                   </span>
-                  <span className="font-mono font-semibold tabular-nums text-[#1B4332]">
+                  <span className="font-semibold tabular-nums text-[#1B4332]">
                     ৳{row.harvestPriceBdtPerKg.toFixed(2)} /{" "}
                     {isBn ? "কেজি" : "kg"}
                   </span>
@@ -1094,28 +1084,6 @@ export function PriceAnalysisView() {
                   </p>
                 </li>
               </ul>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3 border-t border-zinc-100 pt-4">
-              <Link
-                href="/sell"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[#1B4332] px-4 py-2 text-xs font-medium text-white hover:bg-[#143326]"
-              >
-                <span>
-                  {isBn
-                    ? "সরাসরি লট তালিকাভুক্ত করুন"
-                    : "List Direct Farmgate Lot"}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link
-                href="/pilot"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-800 hover:border-[#1B4332]"
-              >
-                <span>
-                  {isBn ? "পাইলট ও ইউনিট ইকোনমিক্স" : "Pilot Unit Economics"}
-                </span>
-              </Link>
             </div>
           </div>
         </section>

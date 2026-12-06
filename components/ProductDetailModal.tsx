@@ -253,7 +253,7 @@ export function ProductDetailModal({
                     <dl className="mt-3 space-y-2 text-sm">
                       <div className="flex items-center justify-between">
                         <dt className="text-zinc-600">{t.farmGatePayout}</dt>
-                        <dd className="font-mono tabular-nums text-zinc-900">
+                        <dd className="tabular-nums text-zinc-900">
                           {formatBdt(listing.farmGatePriceBdt)}
                         </dd>
                       </div>
@@ -261,13 +261,13 @@ export function ProductDetailModal({
                         <dt className="text-zinc-600">
                           {t.tieredCommission} ({pricing.commissionRatePct}%)
                         </dt>
-                        <dd className="font-mono tabular-nums text-zinc-900">
+                        <dd className="tabular-nums text-zinc-900">
                           {formatBdt(pricing.commissionPerUnitBdt)}
                         </dd>
                       </div>
                       <div className="flex items-center justify-between">
                         <dt className="text-zinc-600">{t.logisticsFee}</dt>
-                        <dd className="font-mono tabular-nums text-zinc-900">
+                        <dd className="tabular-nums text-zinc-900">
                           {formatBdt(listing.platformLogisticsBdt)}
                         </dd>
                       </div>
@@ -275,13 +275,13 @@ export function ProductDetailModal({
                         <dt className="text-zinc-900">
                           {t.yourPrice} ({pricing.activeTierLabel})
                         </dt>
-                        <dd className="font-mono tabular-nums text-[#1B4332]">
+                        <dd className="tabular-nums text-[#1B4332]">
                           {formatBdt(pricing.discountedUnitBdt)}
                         </dd>
                       </div>
                       <div className="flex items-center justify-between text-xs text-zinc-500">
                         <dt>{t.urbanRetail}</dt>
-                        <dd className="font-mono tabular-nums line-through">
+                        <dd className="tabular-nums line-through">
                           {formatBdt(listing.retailBenchmarkBdt)}
                         </dd>
                       </div>
@@ -320,7 +320,7 @@ export function ProductDetailModal({
                                 <Check className="h-3.5 w-3.5 text-[#1B4332]" />
                               )}
                             </span>
-                            <span className="mt-0.5 block font-mono text-xs tabular-nums text-zinc-500">
+                            <span className="mt-0.5 block text-xs tabular-nums text-zinc-500">
                               {tier.discountPercent > 0
                                 ? `${tier.discountPercent}% ${
                                     lang === "bn" ? "ছাড়" : "off"
@@ -352,7 +352,7 @@ export function ProductDetailModal({
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
-                  <span className="w-12 text-center font-mono text-sm font-medium tabular-nums text-zinc-900">
+                  <span className="w-12 text-center text-sm font-medium tabular-nums text-zinc-900">
                     {qty}
                   </span>
                   <button
@@ -366,7 +366,7 @@ export function ProductDetailModal({
                     <Plus className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <span className="font-mono text-xs tabular-nums text-zinc-500">
+                <span className="text-xs tabular-nums text-zinc-500">
                   {listing.stockQty} {t.inStock}
                 </span>
               </div>
@@ -381,14 +381,14 @@ export function ProductDetailModal({
               >
                 <span>{t.addToBasket}</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">
+                <span className="tabular-nums">
                   {formatBdt(lineTotalBdt)}
                 </span>
               </button>
             </div>
 
             {retailSavingsBdt > 0 && (
-              <p className="mt-2 text-right font-mono text-xs tabular-nums text-zinc-500">
+              <p className="mt-2 text-right text-xs tabular-nums text-zinc-500">
                 {t.savesPrefix} {formatBdt(retailSavingsBdt)} {t.savesSuffix}
               </p>
             )}

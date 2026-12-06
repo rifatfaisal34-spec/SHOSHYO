@@ -74,9 +74,9 @@ const INITIAL_ORDER_HISTORY: ConfirmedOrder[] = [
   {
     orderNumber: "SH-1042",
     createdAt: "2026-12-03",
-    buyerName: "Satmatha Retail Cooperative",
+    buyerName: "Karwan Bazar Fresh Mart",
     buyerRole: "Retailer",
-    deliveryAddress: "Satmatha Bazar, Bogura",
+    deliveryAddress: "Karwan Bazar, Dhaka",
     paymentMethod: "bKash Payment Upon Pickup",
     pickupMode: "shoshyo-van",
     qaVerified: true,
@@ -191,7 +191,7 @@ export function MarketplaceProvider({ children }: { children: ReactNode }) {
       {
         id: order.orderNumber,
         date: order.createdAt,
-        upazila: order.items[0]?.listing.upazila || "Bogura Sadar",
+        upazila: order.items[0]?.listing.upazila || "Nationwide Hub",
         cropOrInput: summaryLabel,
         sellerName:
           order.items[0]?.listing.sellerName || "SHOSHYO Producer Group",
